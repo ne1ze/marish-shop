@@ -372,10 +372,8 @@
       measurementId: "G-D577CMEMPH"
     };
 
-    const PAYMENT_URL = ""; // необязательно: ссылка на страницу оплаты. Если пусто — показывается только номер заказа.
-
+    const PAYMENT_URL = "";
     const app = initializeApp(firebaseConfig), db = getFirestore(app), auth = getAuth(app);
-
     const CART_KEY = "marish_cart_v1";
 
     let products = [];
@@ -879,4 +877,212 @@
     async function refreshAccount(user){
       currentUser = user || null;
       if(!user){
-        if(
+        if(accountSignedOut) accountSignedOut.style.display = "block";
+        if(accountSignedIn) accountSignedIn.style.display = "none";
+        if(adminPanelLink) adminPanelLink.style.display = "none";
+        if(openProfileBtn) openProfileBtn.textContent = "Профиль";
+        stopMyOrders();
+        return;
+      }
+      if(accountSignedOut) accountSignedOut.style.display = "none";
+      if(accountSignedIn) accountSignedIn.style.display = "block";
+      const emailEl = document.getElementById("accountUserEmail");
+      if(emailEl) emailEl.textContent = user.email || "";
+      if(openProfileBtn) openProfileBtn.textContent = "Аккаунт";
+      try{
+        const adminSnap = await getDoc(doc(db, "admins", user.uid));
+        const isAdmin = adminSnap.exists();
+        if(adminPanelLink){
+          if(isAdmin) adminPanelLink.href = "/marish-shop/admin.html";
+          adminPanelLink.style.display = isAdmin ? "block" : "none";
+        }
+        const roleEl = document.getElementById("accountRoleText");
+        if(roleEl) roleEl.textContent = isAdmin ? "Владелец магазина" : "Аккаунт покупателя";
+      }catch(e){
+        if(adminPanelLink) adminPanelLink.style.display = "none";
+        const roleEl = document.getElementById("accountRoleText");
+        if(roleEl) roleEl.textContent = "Не удалось проверить права доступа.";
+        console.error("Admin role check:", e);
+      }
+      startMyOrders(user.uid);
+    }
+    onAuthStateChanged(auth, user => { refreshAccount(user); });
+
+    const accountLoginBtn = document.getElementById("accountLogin");
+    if(accountLoginBtn) accountLoginBtn.addEventListener("click", async () => {
+      if(accountStatus) accountStatus.textContent = "";
+      try{ await signInWithEmailAndPassword(auth, document.getElementById("accountEmail").value.trim(), document.getElementById("accountPassword").value); }
+      catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
+    });
+    const accountRegisterBtn = document.getElementById("accountRegister");
+    if(accountRegisterBtn) accountRegisterBtn.addEventListener("click", async () => {
+      if(accountStatus) accountStatus.textContent = "";
+      try{
+        const cred = await createUserWithEmailAndPassword(auth, document.getElementById("accountEmail").value.trim(), document.getElementById("accountPassword").value);
+        await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, createdAt: serverTimestamp() }, { merge: true });
+        if(accountStatus) accountStatus.textContent = "Аккаунт создан.";
+      }catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
+    });
+    const accountLogoutBtn = document.getElementById("accountLogout");
+    if(accountLogoutBtn) accountLogoutBtn.addEventListener("click", async () => {
+      try{ await signOut(auth); if(accountStatus) accountStatus.textContent = "Вы вышли из аккаунта."; }
+      catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
+    });
+
+    const filtersEl = document.getElementById("filters");
+    if(filtersEl) filtersEl.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-category]");
+      if(!btn) return;
+      activeCategory = btn.dataset.category;
+      document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", b === btn));
+      renderProducts();
+    });
+
+    function generateOrderNumber(){
+      const a = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+      const b = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+      return a + "-" + b;
+    }
+
+    async function processCheckout(){
+      const items = cart.map(x => {
+        const p = getProductById(x.id);
+        return p ? Object.assign({}, p, { qty: x.qty, size: x.size }) : null;
+      }).filter(Boolean);
+      if(!items.length) return;
+      const total = items.reduce((s, p) => s + (Number(p.price) || 0) * p.qty, 0);
+      const orderNumber = generateOrderNumber();
+      const orderItems = items.map(p => ({ name: p.name, size: p.size || null, qty: p.qty, price: Number(p.price) || 0 }));
+      let customer = {};
+      try{ customer = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){}
+      let ref;
+      try{
+        ref = await addDoc(collection(db, "orders"), {
+          orderNumber: orderNumber,
+          status: "Оформляется",
+          items: orderItems,
+          total: total,
+          customerName: customer.name || "",
+          customerPhone: customer.phone || "",
+          comment: customer.comment || "",
+          userId: currentUser ? currentUser.uid : null,
+          createdAt: serverTimestamp()
+        });
+      }catch(e){
+        alert("Не удалось сохранить заказ: " + e.message);
+        return;
+      }
+      currentOrderDocId = ref.id;
+      cart = [];
+      saveCartToStorage();
+      renderAll();
+      const orderNumEl = document.getElementById("orderNum");
+      const orderStatusEl = document.getElementById("orderStatus");
+      if(orderNumEl) orderNumEl.textContent = orderNumber;
+      if(orderStatusEl) orderStatusEl.textContent = "Оформляется";
+      const itemsList = document.getElementById("orderItemsList");
+      if(itemsList){
+        let html = "";
+        for(const it of orderItems){
+          const sz = it.size ? (" (" + esc(it.size) + ")") : "";
+          html += '<div class="item"><span>' + esc(it.name) + sz + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
+        }
+        itemsList.innerHTML = html;
+      }
+      const orderTotalEl = document.getElementById("orderTotal");
+      if(orderTotalEl) orderTotalEl.textContent = "Итого: " + money(total);
+      const nameEl = document.getElementById("orderName");
+      const phoneEl = document.getElementById("orderPhone");
+      const commentEl = document.getElementById("orderComment");
+      if(nameEl) nameEl.value = customer.name || "";
+      if(phoneEl) phoneEl.value = customer.phone || "";
+      if(commentEl) commentEl.value = customer.comment || "";
+      const payLink = document.getElementById("payOrderLink");
+      if(payLink){
+        if(PAYMENT_URL){
+          payLink.style.display = "";
+          payLink.href = PAYMENT_URL + (PAYMENT_URL.includes("?") ? "&" : "?") + "amount=" + encodeURIComponent(total) + "&order=" + encodeURIComponent(orderNumber);
+        } else {
+          payLink.style.display = "none";
+        }
+      }
+      const noteEl = document.getElementById("orderNote");
+      if(noteEl) noteEl.textContent = "Номер заказа: " + orderNumber + ". Он сохранён в личном кабинете (если вы вошли). Статус обновляется там же.";
+      const modal = document.getElementById("orderModal");
+      if(modal){ modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
+      document.body.style.overflow = "hidden";
+      ["orderName", "orderPhone", "orderComment"].forEach(id => {
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.oninput = async () => {
+          const nm = nameEl ? nameEl.value.trim() : "";
+          const ph = phoneEl ? phoneEl.value.trim() : "";
+          const cm = commentEl ? commentEl.value.trim() : "";
+          try{ localStorage.setItem("marishProfile", JSON.stringify({ name: nm, phone: ph, comment: cm })); }catch(_){}
+          if(currentOrderDocId){
+            try{ await updateDoc(doc(db, "orders", currentOrderDocId), { customerName: nm, customerPhone: ph, comment: cm }); }
+            catch(e){ console.warn("Не удалось обновить заказ", e); }
+          }
+        };
+      });
+    }
+
+    const checkoutBtn = document.getElementById("checkout");
+    if(checkoutBtn) checkoutBtn.addEventListener("click", () => { if(!cart.length) return; processCheckout(); });
+
+    const orderCloseBtn = document.getElementById("orderClose");
+    if(orderCloseBtn) orderCloseBtn.addEventListener("click", () => {
+      const modal = document.getElementById("orderModal");
+      if(modal){ modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
+      document.body.style.overflow = "";
+    });
+    const orderModalEl = document.getElementById("orderModal");
+    if(orderModalEl) orderModalEl.addEventListener("click", e => {
+      if(e.target.id === "orderModal"){
+        orderModalEl.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+    });
+    const copyOrderNumBtn = document.getElementById("copyOrderNum");
+    if(copyOrderNumBtn) copyOrderNumBtn.addEventListener("click", async () => {
+      const orderNumEl = document.getElementById("orderNum");
+      const text = orderNumEl ? orderNumEl.textContent : "";
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const old = copyOrderNumBtn.textContent;
+        copyOrderNumBtn.textContent = "Скопировано ✓";
+        setTimeout(() => { copyOrderNumBtn.textContent = old; }, 1800);
+      }catch(e){ alert("Не удалось скопировать: " + e.message); }
+    });
+
+    /* ---------- загрузка каталога ---------- */
+    onSnapshot(
+      query(collection(db, "products"), where("status", "==", "published")),
+      snap => {
+        products = snap.docs.map(d => normalizeProduct(Object.assign({id:d.id}, d.data())));
+        productsLoaded = true;
+        syncCart();
+        renderAll();
+      },
+      err => {
+        const el = document.getElementById("products");
+        if(el) el.innerHTML = '<p class="empty">Не удалось загрузить каталог. Попробуйте позже.</p>';
+        console.error(err);
+      }
+    );
+
+    /* ---------- старт ---------- */
+    cart = loadCartFromStorage();
+    renderAll();
+  </script>
+</body>
+</html>
