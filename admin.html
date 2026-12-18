@@ -23,6 +23,13 @@ textarea:focus,input:focus,select:focus{outline:2px solid #c9ad96;outline-offset
 button:disabled{opacity:.55;cursor:wait}
 .hidden{display:none!important}
 
+/* вкладки */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:10px 18px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.tab.active{background:var(--ink);color:#fff}
+.tab-badge{display:inline-grid;place-items:center;background:var(--accent);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:10px;line-height:1}
+.tab.active .tab-badge{background:#fff;color:var(--ink)}
+
 /* список товаров */
 .admin-list{display:flex;flex-direction:column;gap:10px}
 .admin-item{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
@@ -63,6 +70,21 @@ button:disabled{opacity:.55;cursor:wait}
 .new-cat-row input{flex:1;min-width:120px}
 .new-cat-row button{flex:0 0 auto;white-space:nowrap;padding:10px 14px}
 
+/* заказы */
+.orders-search{margin-bottom:14px}
+.order-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;margin-bottom:10px}
+.order-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.order-number{font-family:Georgia;font-size:22px;letter-spacing:.05em;font-weight:400}
+.order-date{color:var(--muted);font-size:11px}
+.order-meta{font-size:13px;line-height:1.5;margin-bottom:8px}
+.order-comment{color:var(--muted);font-size:12px;margin-top:4px;white-space:pre-line}
+.order-status{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.order-status label{margin:0;font-size:12px;color:var(--muted)}
+.order-status select{max-width:220px;width:auto;min-width:140px}
+.order-items{font-size:13px;line-height:1.6;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.order-item{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px}
+.order-total{font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);text-align:right}
+
 @media(max-width:720px){
   .wrap{margin:20px auto}
   .panel{padding:17px}
@@ -79,10 +101,10 @@ button:disabled{opacity:.55;cursor:wait}
   .admin-item .row-actions button{flex:1 1 auto;min-width:120px}
   .spec-row{display:flex;flex-direction:column;gap:6px}
   .photo-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  .new-cat-row{flex-direction:column}
   .new-cat-row button{width:100%}
-}
-@media(max-width:420px){
-  .nav{padding:15px 16px}
+  .order-status{flex-direction:column;align-items:stretch}
+  .order-status select{width:100%;max-width:none}
 }
 </style></head>
 <body><main class="wrap"><div class="brand">MARISH</div><div class="sub">ПАНЕЛЬ УПРАВЛЕНИЯ МАГАЗИНОМ</div>
@@ -97,79 +119,91 @@ button:disabled{opacity:.55;cursor:wait}
 <section class="panel hidden" id="dashboard">
   <div class="top"><div><h1>Товары MARISH</h1><p id="who"></p></div><button class="secondary" id="logoutBtn">Выйти</button></div>
 
-  <!-- Список товаров -->
-  <div id="listView">
-    <div class="actions" style="margin-bottom:16px"><button id="addBtn">+ Добавить товар</button></div>
-    <div id="listStatus"></div>
-    <div class="admin-list" id="adminList"><p>Загружаем товары…</p></div>
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="products">Товары</button>
+    <button type="button" class="tab" data-tab="orders">Заказы <span class="tab-badge" id="ordersBadge">0</span></button>
   </div>
 
-  <!-- Форма создания/редактирования -->
-  <div id="formView" class="hidden">
-    <div class="formbox">
-      <div class="form-head">
-        <h2 id="formTitle">Добавить товар</h2>
-        <button class="secondary" id="backBtn">← К списку</button>
-      </div>
-
-      <div class="grid">
-        <div><label for="name">Название товара *</label><input id="name" placeholder="Например, платье «Нежность»"></div>
-        <div>
-          <label for="category">Категория *</label>
-          <select id="category">
-            <option>Платья</option><option>Костюмы</option><option>Верхняя одежда</option>
-            <option>Блузы и рубашки</option><option>Юбки и брюки</option><option>Аксессуары</option>
-            <option>Другое</option>
-          </select>
-          <div class="new-cat-row">
-            <input id="newCategory" placeholder="Например, Кардиганы">
-            <button type="button" class="secondary" id="addCategoryBtn" title="Добавить категорию">Добавить категорию</button>
-          </div>
-        </div>
-        <div><label for="price">Цена, ₽ *</label><input id="price" type="number" min="0" step="1" placeholder="2500"></div>
-        <div><label for="oldPrice">Старая цена, ₽ (необязательно)</label><input id="oldPrice" type="number" min="0" step="1" placeholder="3200"></div>
-      </div>
-
-      <label>Фотографии</label>
-      <p class="note">Первое фото — главное. Файлы сжимаются в JPEG (до 800px, качество 0.65) и сохраняются прямо в карточке товара. Если фото слишком много — оставьте 5–6 снимков.</p>
-      <div class="photo-grid" id="photoGrid"></div>
-      <div class="photo-controls">
-        <input id="photoFiles" type="file" accept="image/*" multiple>
-      </div>
-
-      <label for="description">Описание</label>
-      <textarea id="description" rows="3" placeholder="Материал, особенности, описание..."></textarea>
-
-      <label>Размеры</label>
-      <div class="size-chips" id="sizeChips"></div>
-      <div class="size-custom">
-        <input id="sizeCustom" placeholder="Свой размер">
-        <button class="secondary" id="addSizeBtn">Добавить</button>
-      </div>
-
-      <div class="grid">
-        <div><label for="color">Цвет</label><input id="color" placeholder="Например, бежевый"></div>
-        <div><label for="fabric">Состав ткани</label><input id="fabric" placeholder="Хлопок 100%"></div>
-      </div>
-
-      <label>Дополнительные характеристики</label>
-      <div id="specsList"></div>
-      <button class="secondary" id="addSpecBtn">+ Добавить характеристику</button>
-
-      <div style="margin-top:18px">
-        <label for="statusSel">Статус публикации</label>
-        <select id="statusSel">
-          <option value="published">Опубликован</option>
-          <option value="hidden">Скрыт</option>
-        </select>
-      </div>
-
-      <div class="actions" style="margin-top:18px">
-        <button id="saveBtn">Сохранить товар</button>
-        <button class="secondary" id="cancelEdit">Отмена</button>
-      </div>
-      <div id="statusAdmin"></div>
+  <div id="productsTab">
+    <div id="listView">
+      <div class="actions" style="margin-bottom:16px"><button id="addBtn">+ Добавить товар</button></div>
+      <div id="listStatus"></div>
+      <div class="admin-list" id="adminList"><p>Загружаем товары…</p></div>
     </div>
+
+    <div id="formView" class="hidden">
+      <div class="formbox">
+        <div class="form-head">
+          <h2 id="formTitle">Добавить товар</h2>
+          <button class="secondary" id="backBtn">← К списку</button>
+        </div>
+
+        <div class="grid">
+          <div><label for="name">Название товара *</label><input id="name" placeholder="Например, платье «Нежность»"></div>
+          <div>
+            <label for="category">Категория *</label>
+            <select id="category">
+              <option>Платья</option><option>Костюмы</option><option>Верхняя одежда</option>
+              <option>Блузы и рубашки</option><option>Юбки и брюки</option><option>Аксессуары</option>
+              <option>Другое</option>
+            </select>
+            <div class="new-cat-row">
+              <input id="newCategoryInput" type="text" placeholder="Новая категория (например, Кардиганы)">
+              <button id="addCategoryBtn" type="button" class="secondary">Добавить категорию</button>
+            </div>
+          </div>
+          <div><label for="price">Цена, ₽ *</label><input id="price" type="number" min="0" step="1" placeholder="2500"></div>
+          <div><label for="oldPrice">Старая цена, ₽ (необязательно)</label><input id="oldPrice" type="number" min="0" step="1" placeholder="3200"></div>
+        </div>
+
+        <label>Фотографии</label>
+        <p class="note">Первое фото — главное. Файлы сжимаются в JPEG (до 800px, качество 0.65) и сохраняются прямо в карточке товара. Если фото слишком много — оставьте 5–6 снимков.</p>
+        <div class="photo-grid" id="photoGrid"></div>
+        <div class="photo-controls">
+          <input id="photoFiles" type="file" accept="image/*" multiple>
+        </div>
+
+        <label for="description">Описание</label>
+        <textarea id="description" rows="3" placeholder="Материал, особенности, описание..."></textarea>
+
+        <label>Размеры</label>
+        <div class="size-chips" id="sizeChips"></div>
+        <div class="size-custom">
+          <input id="sizeCustom" placeholder="Свой размер">
+          <button class="secondary" id="addSizeBtn">Добавить</button>
+        </div>
+
+        <div class="grid">
+          <div><label for="color">Цвет</label><input id="color" placeholder="Например, бежевый"></div>
+          <div><label for="fabric">Состав ткани</label><input id="fabric" placeholder="Хлопок 100%"></div>
+        </div>
+
+        <label>Дополнительные характеристики</label>
+        <div id="specsList"></div>
+        <button class="secondary" id="addSpecBtn">+ Добавить характеристику</button>
+
+        <div style="margin-top:18px">
+          <label for="statusSel">Статус публикации</label>
+          <select id="statusSel">
+            <option value="published">Опубликован</option>
+            <option value="hidden">Скрыт</option>
+          </select>
+        </div>
+
+        <div class="actions" style="margin-top:18px">
+          <button id="saveBtn">Сохранить товар</button>
+          <button class="secondary" id="cancelEdit">Отмена</button>
+        </div>
+        <div id="statusAdmin"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ordersTab" class="hidden">
+    <div class="orders-search">
+      <input id="ordersSearch" placeholder="Поиск по номеру заказа (например, 098-251)">
+    </div>
+    <div id="ordersList"><p class="empty">Загружаем заказы…</p></div>
   </div>
 </section>
 
@@ -186,32 +220,34 @@ const firebaseConfig = {
 };
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc,setDoc,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
 const CATEGORIES=["Платья","Костюмы","Верхняя одежда","Блузы и рубашки","Юбки и брюки","Аксессуары","Другое"];
 const STANDARD_SIZES=["XS","S","M","L","XL","One Size"];
+const ORDER_STATUSES=["Оплачен","В сборке","Отправлен","Выполнен","Отменён"];
 const MAX_W_1=800, Q_1=0.65;
 const MAX_W_2=600, Q_2=0.5;
 const DATA_URL_SOFT_LIMIT=180000;
 const TOTAL_CHARS_LIMIT=850*1024;
 
 let editingId=null, productsCache=[], unsubscribe=null;
-let savedCategories=[];  // категории из settings/categories
-let formImages=[];   // [{id, url, isPending}]  url — строка: https://... или data:image/jpeg;base64,...
-let formSizes=[];    // ["S","M"]
-let formSpecs=[];    // [{name,value}]
+let ordersCache=[], ordersUnsub=null;
+let savedCategories=[];
+let formImages=[];
+let formSizes=[];
+let formSpecs=[];
 const migrated=new Set();
 
 const login=$("login"),dashboard=$("dashboard"),denied=$("denied");
 
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
 const setStatus=m=>{$("statusAdmin").textContent=m;};
 
-/* Приводим товар к единому виду: images — всегда массив строк URL */
 function normalize(p){
   let images=[];
   if(Array.isArray(p.images)&&p.images.length){
@@ -272,7 +308,7 @@ async function loadSavedCategories(){
   }catch(e){console.warn("Не удалось загрузить категории:",e);}
 }
 async function addCategory(){
-  const inp=$("newCategory");
+  const inp=$("newCategoryInput");
   const v=inp.value.trim();
   if(!v){setStatus("Введите название категории.");return;}
   const existing=allCategories().find(c=>c.toLowerCase()===v.toLowerCase());
@@ -298,7 +334,7 @@ async function addCategory(){
   }
 }
 $("addCategoryBtn").onclick=addCategory;
-$("newCategory").addEventListener("keydown",e=>{
+$("newCategoryInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();addCategory();}
 });
 
@@ -306,6 +342,7 @@ $("newCategory").addEventListener("keydown",e=>{
 onAuthStateChanged(auth,async user=>{
   dashboard.classList.add("hidden");denied.classList.add("hidden");
   if(unsubscribe){unsubscribe();unsubscribe=null;}
+  if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
   if(!user){login.style.display="";login.classList.remove("hidden");return;}
   login.classList.add("hidden");
   try{
@@ -330,6 +367,8 @@ onAuthStateChanged(auth,async user=>{
         populateCategorySelect($("category").value);
       }
     },e=>{$("listStatus").textContent="Ошибка загрузки: "+e.message;});
+
+    startOrdersListener();
   }catch(e){
     denied.classList.remove("hidden");
     denied.querySelector("p").textContent="Не удалось проверить права администратора: "+e.message;
@@ -338,7 +377,6 @@ onAuthStateChanged(auth,async user=>{
 $("logoutBtn").onclick=()=>signOut(auth);
 $("deniedLogout").onclick=()=>signOut(auth);
 
-/* Одноразовая миграция: старым товарам без поля status ставим published */
 async function migrateMissingStatus(snap){
   for(const d of snap.docs){
     if(migrated.has(d.id))continue;
@@ -351,7 +389,7 @@ async function migrateMissingStatus(snap){
   }
 }
 
-/* ---------- список ---------- */
+/* ---------- список товаров ---------- */
 function renderList(){
   const box=$("adminList");
   if(!productsCache.length){
@@ -365,7 +403,7 @@ function renderList(){
       <div class="thumb">${mainImg?`<img src="${safe(mainImg)}" alt="">`:"Нет фото"}</div>
       <div class="info">
         <strong>${safe(p.name)}</strong>
-        <div class="meta">${Number(p.price)||0} ₽ · ${safe(p.category)}</div>
+        <div class="meta">${money(Number(p.price)||0)} · ${safe(p.category)}</div>
         <span class="status-badge ${isHidden?"st-hidden":"st-pub"}">${isHidden?"Скрыт":"Опубликован"}</span>
       </div>
       <div class="row-actions">
@@ -410,8 +448,6 @@ function setMainPhoto(id){
   formImages.unshift(img);
   renderPhotos();
 }
-
-/* Сжимаем картинку через canvas в JPEG Data URL */
 function drawToDataUrl(img,maxW,quality){
   let w=img.naturalWidth,h=img.naturalHeight;
   if(!w||!h)throw new Error("Некорректное изображение");
@@ -514,7 +550,7 @@ $("addBtn").onclick=()=>{
   $("color").value="";
   $("fabric").value="";
   $("statusSel").value="published";
-  $("newCategory").value="";
+  $("newCategoryInput").value="";
   renderPhotos();renderSizes();renderSpecs();
   setStatus("");
   showForm();
@@ -534,7 +570,7 @@ function openEdit(id){
   $("color").value=p.color||"";
   $("fabric").value=p.fabric||"";
   $("statusSel").value=p.status==="hidden"?"hidden":"published";
-  $("newCategory").value="";
+  $("newCategoryInput").value="";
   formImages=p.images.map(url=>({id:uid(),url,isPending:false}));
   formSizes=[...p.sizes];
   formSpecs=p.specs.map(s=>({name:s.name||"",value:s.value||""}));
@@ -556,7 +592,6 @@ $("saveBtn").onclick=async()=>{
   if(priceRaw===""||!Number.isFinite(price)||price<0){setStatus("Укажите корректную цену.");return;}
   if(oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0)){setStatus("Некорректная старая цена.");return;}
 
-  /* Фото сохраняем как массив строк URL: data:image/jpeg;base64,... */
   const finalImages=formImages.map(img=>img.url).filter(Boolean);
   let totalChars=0;
   for(const u of finalImages)totalChars+=u.length;
@@ -603,7 +638,7 @@ $("saveBtn").onclick=async()=>{
   }
 };
 
-/* ---------- удаление ---------- */
+/* ---------- удаление товара ---------- */
 async function removeProduct(id){
   const p=productsCache.find(x=>x.id===id);
   if(!p)return;
@@ -614,4 +649,5 @@ async function removeProduct(id){
     alert("Не удалось удалить товар: "+e.message);
   }
 }
-</script></body></html>
+
+/* ---------- в
