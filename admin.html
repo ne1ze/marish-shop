@@ -264,7 +264,7 @@ const $=id=>document.getElementById(id);
 
 const CATEGORIES=["Платья","Костюмы","Верхняя одежда","Блузы и рубашки","Юбки и брюки","Аксессуары","Другое"];
 const STANDARD_SIZES=["XS","S","M","L","XL","One Size"];
-const ORDER_STATUSES=["Ожидает оплаты","Оплачен","Собирается","В пути","Задерживается","Приехал","Выдан","Отменён"];
+const ORDER_STATUSES=["Оформляется","Оплачен","Собирается","В пути","Задерживается","Приехал","Выдан","Отменён"];
 const MAX_W_1=800, Q_1=0.65;
 const MAX_W_2=600, Q_2=0.5;
 const DATA_URL_SOFT_LIMIT=180000;
@@ -658,7 +658,7 @@ function renderOrders(){
   const q=(searchEl?searchEl.value:"").trim().toLowerCase();
   let list=ordersCache.slice();
   if(currentStatusFilter!=="Все"){
-    list=list.filter(o=>(o.status||"Ожидает оплаты")===currentStatusFilter);
+    list=list.filter(o=>(o.status||"Оформляется")===currentStatusFilter);
   }
   if(q){
     list=list.filter(o=>String(o.orderNumber||"").toLowerCase().includes(q));
@@ -673,7 +673,9 @@ function renderOrders(){
     const o=list[i];
     const num=safe(o.orderNumber||"—");
     const date=formatOrderDate(o);
-    const status=ORDER_STATUSES.includes(o.status)?o.status:(o.status||"Ожидает оплаты");
+    const storedStatus=o.status||"Оформляется";
+    const knownStatus=ORDER_STATUSES.includes(storedStatus);
+    const selectStatus=knownStatus?storedStatus:"Оформляется";
     const items=Array.isArray(o.items)?o.items:[];
     let itemsHtml="";
     for(let j=0;j<items.length;j++){
@@ -688,9 +690,12 @@ function renderOrders(){
       itemsHtml='<span style="color:var(--muted)">Нет позиций</span>';
     }
     let statusOptions="";
+    if(!knownStatus){
+      statusOptions=statusOptions+'<option value="'+safe(storedStatus)+'" selected>'+safe(storedStatus)+' (устаревший)</option>';
+    }
     for(let k=0;k<ORDER_STATUSES.length;k++){
       const s=ORDER_STATUSES[k];
-      statusOptions=statusOptions+'<option value="'+safe(s)+'"'+(s===status?' selected':'')+'>'+safe(s)+'</option>';
+      statusOptions=statusOptions+'<option value="'+safe(s)+'"'+(s===selectStatus?' selected':'')+'>'+safe(s)+'</option>';
     }
     const total=Number(o.total)||0;
     const commentHtml=o.comment?'<div class="order-comment">'+safe(o.comment)+'</div>':"";
@@ -753,7 +758,7 @@ document.querySelectorAll(".tab").forEach(btn=>{
   };
 });
 
-/* ---------- фото (только строки URL, без облачного хранилища) ---------- */
+/* ---------- фото ---------- */
 function renderPhotos(){
   const grid=$("photoGrid");
   if(!grid)return;
