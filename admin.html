@@ -556,12 +556,12 @@ function renderPhotos(){
     grid.innerHTML='<div class="photo-empty">Фото не добавлены</div>';
     return;
   }
-  grid.innerHTML=formImages.map((img,i)=>`
+    grid.innerHTML=formImages.map((img,i)=>`
     <div class="photo-cell ${i===0?"main":""}">
       <img src="${safe(img.url)}" alt="">
       ${i===0?'<span class="main-badge">Главное</span>':""}
       <div class="photo-actions">
-        ${i>0?`<button type="button" class="mini" data-main="${img.id}">Сделать главным</button>`:""}
+         ${i>0?'<button type="button" class="mini" data-main="' + img.id + '">Сделать главным</button>':""}
         <button type="button" class="mini danger" data-rm="${img.id}">Удалить</button>
       </div>
     </div>`).join("");
