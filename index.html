@@ -54,13 +54,13 @@
     .filter.active, .filter:hover { background: var(--ink); border-color: var(--ink); color: white; }
     .products { display: grid; grid-template-columns: repeat(4,1fr); gap: 25px 17px; }
     .product { min-width: 0; }
-    .product-photo { aspect-ratio: 3/4; background: var(--soft); position: relative; overflow: hidden; border-radius: 16px; }
+    .product-photo { aspect-ratio: 3/4; background: var(--soft); position: relative; overflow: hidden; border-radius: 16px; cursor: pointer; }
     .product-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s; }
     .product:hover .product-photo img { transform: scale(1.035); }
     .photo-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: #9b8c7c; font-family: var(--serif); font-size: 22px; text-align: center; padding: 15px; }
     .tag { position: absolute; top: 12px; left: 12px; background: rgba(255,254,250,.92); padding: 7px 9px; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
     .product-info { padding: 13px 1px 0; }
-    .product-name { font-family: var(--serif); font-size: 18px; }
+    .product-name { font-family: var(--serif); font-size: 18px; cursor: pointer; }
     .product-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 8px; }
     .price { font-size: 13px; font-weight: bold; }
     .sizes { color: var(--muted); font-size: 10px; }
@@ -127,6 +127,53 @@
     .old-price{color:var(--muted);text-decoration:line-through;font-weight:normal;font-size:11px;margin-right:4px}
     .product-extra{color:var(--muted);font-size:11px;margin-top:4px}
     .product-specs{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:11px;color:var(--muted)}
+
+    /* Quick View / карточка товара на весь экран */
+    .quick-view { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
+    .quick-view.open { display: flex; }
+    .qv-backdrop { position: absolute; inset: 0; background: rgba(25,23,20,.55); }
+    .qv-panel { position: relative; width: min(1080px, 100%); max-height: 92vh; overflow: auto; background: var(--paper); border-radius: 22px; padding: 22px; box-shadow: 0 30px 90px rgba(0,0,0,.25); }
+    .qv-close { position: absolute; top: 14px; right: 16px; z-index: 3; border: 0; background: rgba(255,254,250,.92); width: 40px; height: 40px; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .qv-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px; }
+    .qv-gallery { position: relative; }
+    .qv-stage { position: relative; aspect-ratio: 4/5; background: var(--soft); border-radius: 16px; overflow: hidden; }
+    .qv-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .qv-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: #9b8c7c; font-family: var(--serif); font-size: 24px; text-align: center; padding: 16px; }
+    .qv-placeholder small { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: .12em; margin-top: 8px; color: var(--muted); }
+    .qv-nav { position: absolute; top: 50%; transform: translateY(-50%); border: 0; background: rgba(255,254,250,.92); color: var(--ink); width: 42px; height: 42px; border-radius: 50%; font-size: 24px; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    .qv-prev { left: 10px; }
+    .qv-next { right: 10px; }
+    .qv-thumbs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .qv-thumb { flex: 0 0 72px; width: 72px; height: 72px; border: 2px solid transparent; border-radius: 10px; padding: 0; overflow: hidden; background: #fff; }
+    .qv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .qv-thumb.active { border-color: var(--accent); }
+    .qv-counter { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
+    .qv-info { padding: 6px 6px 6px 0; }
+    .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .18em; font-size: 10px; font-weight: bold; }
+    .qv-name { font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); font-weight: 400; margin: 8px 0 10px; line-height: 1.1; }
+    .qv-price { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+    .qv-old { color: var(--muted); text-decoration: line-through; font-size: 14px; }
+    .qv-current { font-size: 22px; font-weight: bold; }
+    .qv-description { color: var(--muted); font-size: 13px; line-height: 1.7; white-space: pre-line; margin: 0 0 16px; }
+    .qv-block { margin-bottom: 14px; }
+    .qv-block-title { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .qv-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+    .qv-size { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 14px; font-size: 12px; }
+    .qv-size.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .qv-attr { font-size: 13px; margin-bottom: 8px; }
+    .qv-attr-key { color: var(--muted); }
+    .qv-specs { display: flex; flex-direction: column; gap: 6px; }
+    .qv-spec { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+    .qv-spec span:first-child { color: var(--muted); }
+    .qv-add { width: 100%; border: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 14px; border-radius: 999px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-top: 8px; }
+    .qv-add:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    @media (max-width: 800px) {
+      .quick-view { padding: 0; }
+      .qv-panel { width: 100%; max-height: 100vh; height: 100vh; border-radius: 0; padding: 16px; }
+      .qv-grid { grid-template-columns: 1fr; gap: 18px; }
+      .qv-stage { aspect-ratio: 1/1; }
+      .qv-thumb { flex-basis: 60px; width: 60px; height: 60px; }
+    }
   </style>
 </head>
 <body>
@@ -222,13 +269,32 @@
       <section id="accountSignedIn" style="display:none">
         <p>Вы вошли как <b id="accountUserEmail"></b></p>
         <p id="accountRoleText">Аккаунт покупателя</p>
-        <a id="adminPanelLink" class="primary" href="admin.html" style="display:none;text-align:center;width:100%;box-sizing:border-box">АДМИН-ПАНЕЛЬ</a>
+        <a id="adminPanelLink" class="primary" href="/marish-shop/admin.html" style="display:none;text-align:center;width:100%;box-sizing:border-box">АДМИН-ПАНЕЛЬ</a>
         <div class="profile-actions">
           <button class="secondary" id="accountLogout">Выйти из аккаунта</button>
           <button id="accountClose">Закрыть</button>
         </div>
       </section>
       <p id="accountStatus" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="quick-view" id="quickView" aria-hidden="true">
+    <div class="qv-backdrop" data-qv-close></div>
+    <div class="qv-panel" role="dialog" aria-modal="true" aria-label="Карточка товара">
+      <button class="qv-close" id="qvClose" aria-label="Закрыть">×</button>
+      <div class="qv-grid">
+        <div class="qv-gallery">
+          <div class="qv-stage" id="qvStage">
+            <button class="qv-nav qv-prev" id="qvPrev" aria-label="Предыдущее фото">‹</button>
+            <div class="qv-stage-media" id="qvStageMedia"></div>
+            <button class="qv-nav qv-next" id="qvNext" aria-label="Следующее фото">›</button>
+          </div>
+          <div class="qv-thumbs" id="qvThumbs"></div>
+          <div class="qv-counter" id="qvCounter"></div>
+        </div>
+        <div class="qv-info" id="qvInfo"></div>
+      </div>
     </div>
   </div>
 
@@ -264,17 +330,18 @@
       document.getElementById("products").innerHTML=shown.length?shown.map(p=>{
         const mainImg=p.images[0]?.url||"";
         const sizesText=p.sizes.length?p.sizes.join(", "):"уточняйте";
-        return `<article class="product"><div class="product-photo" style="background:#eee">
+        const pid=String(p.id).replace(/'/g,"");
+        return `<article class="product"><div class="product-photo" style="background:#eee" onclick="openQuickView('${pid}')" role="button" tabindex="0">
           ${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}
           ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}">`:`<div class="photo-placeholder">${esc(p.name)}<br><small style="font:10px Arial">ФОТО СКОРО</small></div>`}
-        </div><div class="product-info"><div class="product-name">${esc(p.name)}</div>
+        </div><div class="product-info"><div class="product-name" onclick="openQuickView('${pid}')">${esc(p.name)}</div>
         ${p.description?`<p class="product-description">${esc(p.description)}</p>`:""}
         <div class="product-meta"><span class="price">${p.oldPrice?`<span class="old-price">${money(p.oldPrice)}</span>`:""}${money(p.price)}</span><span class="sizes">Размеры: ${esc(sizesText)}</span></div>
         ${p.color?`<div class="product-extra">Цвет: ${esc(p.color)}</div>`:""}
         ${p.fabric?`<div class="product-extra">Состав: ${esc(p.fabric)}</div>`:""}
         ${p.specs.length?`<div class="product-specs">${p.specs.map(s=>`<span>${esc(s.name)}: ${esc(s.value)}</span>`).join("")}</div>`:""}
         ${p.promoCode?`<div class="product-promo">Промокод: <b>${esc(p.promoCode)}</b></div>`:""}
-        <button class="add" onclick="addToCart('${String(p.id).replace(/'/g,"")}')">Добавить в корзину</button></div></article>`;
+        <button class="add" onclick="addToCart('${pid}')">Добавить в корзину</button></div></article>`;
       }).join(""):'<p class="empty">Скоро здесь появятся товары.</p>';
     }
     function addToCart(id){
@@ -338,7 +405,8 @@
       try{
         const adminSnap=await getDoc(doc(db,"admins",user.uid));
         const isAdmin=adminSnap.exists();
-        adminPanelLink.href="/marish-shop/admin.html";adminPanelLink.style.display=isAdmin?"block":"none";
+        if(isAdmin)adminPanelLink.href="/marish-shop/admin.html";
+        adminPanelLink.style.display=isAdmin?"block":"none";
         document.getElementById("accountRoleText").textContent=isAdmin?"Владелец магазина":"Аккаунт покупателя";
       }catch(e){
         adminPanelLink.style.display="none";
@@ -383,6 +451,125 @@
       err=>{document.getElementById("products").innerHTML='<p class="empty">Не удалось загрузить каталог. Попробуйте позже.</p>';console.error(err);}
     );
     renderCart();
+
+    /* ---------- Quick View ---------- */
+    let qvProduct=null,qvImages=[],qvIndex=0,qvTouchX=null;
+
+    function collectQvImages(p){
+      const raw=[];
+      const push=x=>{if(x)raw.push(x);};
+      if(Array.isArray(p.images))p.images.forEach(push);
+      if(Array.isArray(p.photos))p.photos.forEach(push);
+      if(p.image)push(p.image);
+      if(p.photo)push(p.photo);
+      if(p.mainImage)push(p.mainImage);
+      if(p.imageUrl)push(p.imageUrl);
+      const urls=raw.map(x=>{
+        if(!x)return "";
+        if(typeof x==="string")return x.trim();
+        return String(x.url||x.src||"").trim();
+      }).filter(Boolean);
+      return [...new Set(urls)];
+    }
+
+    function renderQvGallery(){
+      const media=document.getElementById("qvStageMedia");
+      const thumbs=document.getElementById("qvThumbs");
+      const counter=document.getElementById("qvCounter");
+      const prev=document.getElementById("qvPrev");
+      const next=document.getElementById("qvNext");
+      if(!qvImages.length){
+        media.innerHTML=`<div class="qv-placeholder">${esc(qvProduct.name)}<small>ФОТО СКОРО</small></div>`;
+        prev.style.display="none";next.style.display="none";
+        thumbs.innerHTML="";counter.textContent="";
+        return;
+      }
+      if(qvImages.length===1){
+        media.innerHTML=`<img src="${esc(qvImages[0])}" alt="${esc(qvProduct.name)}">`;
+        prev.style.display="none";next.style.display="none";
+        thumbs.innerHTML="";counter.textContent="";
+        return;
+      }
+      prev.style.display="";next.style.display="";
+      media.innerHTML=`<img src="${esc(qvImages[qvIndex])}" alt="${esc(qvProduct.name)}">`;
+      counter.textContent=`${qvIndex+1} / ${qvImages.length}`;
+      thumbs.innerHTML=qvImages.map((u,i)=>`<button type="button" class="qv-thumb ${i===qvIndex?"active":""}" data-qv-thumb="${i}"><img src="${esc(u)}" alt=""></button>`).join("");
+      thumbs.querySelectorAll("[data-qv-thumb]").forEach(b=>b.onclick=()=>{qvIndex=+b.dataset.qvThumb;renderQvGallery();});
+    }
+
+    function renderQvInfo(){
+      const p=qvProduct;
+      const box=document.getElementById("qvInfo");
+      const sizes=Array.isArray(p.sizes)?p.sizes:[];
+      const specs=Array.isArray(p.specs)?p.specs:[];
+      const pid=String(p.id).replace(/'/g,"");
+      box.innerHTML=`
+        <div class="qv-category">${esc(p.category||"")}</div>
+        <h2 class="qv-name">${esc(p.name||"")}</h2>
+        <div class="qv-price">
+          ${p.oldPrice?`<span class="qv-old">${money(p.oldPrice)}</span>`:""}
+          <span class="qv-current">${money(Number(p.price)||0)}</span>
+        </div>
+        ${p.description?`<p class="qv-description">${esc(p.description)}</p>`:""}
+        ${sizes.length?`<div class="qv-block"><div class="qv-block-title">Размеры</div><div class="qv-sizes">${sizes.map((s,i)=>`<button type="button" class="qv-size ${i===0?"active":""}" data-qv-size="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`:""}
+        ${p.color?`<div class="qv-attr"><span class="qv-attr-key">Цвет:</span> ${esc(p.color)}</div>`:""}
+        ${p.fabric?`<div class="qv-attr"><span class="qv-attr-key">Состав:</span> ${esc(p.fabric)}</div>`:""}
+        ${specs.length?`<div class="qv-block"><div class="qv-block-title">Характеристики</div><div class="qv-specs">${specs.map(s=>`<div class="qv-spec"><span>${esc(s.name||"")}</span><span>${esc(s.value||"")}</span></div>`).join("")}</div></div>`:""}
+        <button class="qv-add" id="qvAdd">Добавить в корзину</button>
+      `;
+      box.querySelectorAll("[data-qv-size]").forEach(b=>b.onclick=()=>{
+        box.querySelectorAll(".qv-size").forEach(x=>x.classList.toggle("active",x===b));
+      });
+      document.getElementById("qvAdd").onclick=()=>{addToCart(pid);};
+    }
+
+    function openQuickView(id){
+      const p=products.find(x=>x.id===id);
+      if(!p)return;
+      qvProduct=p;
+      qvImages=collectQvImages(p);
+      qvIndex=0;
+      renderQvGallery();
+      renderQvInfo();
+      const qv=document.getElementById("quickView");
+      qv.classList.add("open");
+      qv.setAttribute("aria-hidden","false");
+      document.body.style.overflow="hidden";
+    }
+    window.openQuickView=openQuickView;
+
+    function closeQuickView(){
+      const qv=document.getElementById("quickView");
+      qv.classList.remove("open");
+      qv.setAttribute("aria-hidden","true");
+      document.body.style.overflow="";
+      qvProduct=null;qvImages=[];qvIndex=0;
+    }
+
+    document.getElementById("qvClose").onclick=closeQuickView;
+    document.querySelector("[data-qv-close]").onclick=closeQuickView;
+    document.getElementById("qvPrev").onclick=()=>{if(qvImages.length>1){qvIndex=(qvIndex-1+qvImages.length)%qvImages.length;renderQvGallery();}};
+    document.getElementById("qvNext").onclick=()=>{if(qvImages.length>1){qvIndex=(qvIndex+1)%qvImages.length;renderQvGallery();}};
+
+    document.addEventListener("keydown",e=>{
+      const qv=document.getElementById("quickView");
+      if(!qv.classList.contains("open"))return;
+      if(e.key==="Escape"){closeQuickView();}
+      else if(e.key==="ArrowLeft"&&qvImages.length>1){qvIndex=(qvIndex-1+qvImages.length)%qvImages.length;renderQvGallery();}
+      else if(e.key==="ArrowRight"&&qvImages.length>1){qvIndex=(qvIndex+1)%qvImages.length;renderQvGallery();}
+    });
+
+    const qvStage=document.getElementById("qvStage");
+    qvStage.addEventListener("touchstart",e=>{qvTouchX=e.touches[0].clientX;},{passive:true});
+    qvStage.addEventListener("touchend",e=>{
+      if(qvTouchX===null)return;
+      const dx=e.changedTouches[0].clientX-qvTouchX;
+      qvTouchX=null;
+      if(Math.abs(dx)<40||qvImages.length<2)return;
+      if(dx<0)qvIndex=(qvIndex+1)%qvImages.length;
+      else qvIndex=(qvIndex-1+qvImages.length)%qvImages.length;
+      renderQvGallery();
+    });
   </script>
 </body>
 </html>
