@@ -380,5 +380,17 @@ async function addCategory(){
     inp.value="";populateCategorySelect(existing);
     return;
   }
-  try{
-    const ref=doc(db,"settings","categories
+    try{
+    const ref=doc(db,"settings","categories");
+    const snap=await getDoc(ref);
+    const prev=snap.exists()&&Array.isArray(snap.data().items)?snap.data().items:[];
+    const next=Array.from(new Set([...prev,v]));
+    await setDoc(ref,{items:next},{merge:true});
+    savedCategories=next;
+    populateCategorySelect(v);
+    inp.value="";
+    setStatus("Категория «"+v+"» добавлена.");
+  }catch(e){
+    setStatus("Ошибка сохранения категории: "+(e.message||e));
+  }
+}
