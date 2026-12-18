@@ -1700,7 +1700,6 @@
           if(accountSignedOut) accountSignedOut.style.display = "block";
           if(accountSignedIn) accountSignedIn.style.display = "none";
           if(adminPanelLink) adminPanelLink.style.display = "none";
-          if(openProfileBtn) openProfileBtn.textContent = "Профиль";
           stopMyOrders();
           const profileBadge = document.getElementById("profileCount");
           if(profileBadge && profileBadge.classList) profileBadge.classList.remove("visible");
@@ -1710,7 +1709,6 @@
         if(accountSignedIn) accountSignedIn.style.display = "block";
         const emailEl = document.getElementById("accountUserEmail");
         if(emailEl) emailEl.textContent = user.email || "";
-        if(openProfileBtn) openProfileBtn.textContent = "Аккаунт";
         try{
           const adminSnap = await getDoc(doc(db, "admins", user.uid));
           const isAdmin = adminSnap.exists();
