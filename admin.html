@@ -65,7 +65,7 @@ button:disabled{opacity:.55;cursor:wait}
 </style></head>
 <body><main class="wrap"><div class="brand">MARISH</div><div class="sub">ПАНЕЛЬ УПРАВЛЕНИЯ МАГАЗИНОМ</div>
 
-<section class="panel" id="login">
+<section class="panel hidden" id="login">
 <h1>Войдите через сайт</h1><p>Сначала откройте магазин, нажмите «Профиль» и войдите в мамин аккаунт. Затем вернитесь в админ-панель.</p><div class="actions"><a href="index.html" class="secondary" style="padding:12px 18px;border-radius:999px;text-decoration:none">Открыть магазин</a></div>
 <div id="status">Вход выполняется через профиль основного сайта.</div>
 </section>
@@ -104,7 +104,7 @@ button:disabled{opacity:.55;cursor:wait}
       </div>
 
       <label>Фотографии</label>
-      <p class="note">Первое фото — главное. Файлы сжимаются до 900px, JPEG 0.75.</p>
+      <p class="note">Первое фото — главное. Файлы сжимаются в JPEG (до 800px, качество 0.65) и сохраняются прямо в карточке товара. Если фото слишком много — оставьте 5–6 снимков.</p>
       <div class="photo-grid" id="photoGrid"></div>
       <div class="photo-controls">
         <input id="photoFiles" type="file" accept="image/*" multiple>
@@ -164,18 +164,19 @@ const firebaseConfig = {
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
 const CATEGORIES=["Платья","Костюмы","Верхняя одежда","Блузы и рубашки","Юбки и брюки","Аксессуары","Другое"];
 const STANDARD_SIZES=["XS","S","M","L","XL","One Size"];
-const MAX_W=900, JPEG_Q=0.75;
+const MAX_W_1=800, Q_1=0.65;           // первичное сжатие
+const MAX_W_2=600, Q_2=0.5;            // если строка длиннее порога
+const DATA_URL_SOFT_LIMIT=180000;      // символов
+const TOTAL_CHARS_LIMIT=850*1024;      // ~850 КБ, чтобы документ укладывался в 1 МБ Firestore
 
 let editingId=null, productsCache=[], unsubscribe=null;
-let formImages=[];     // {id, url, blob?, path, isPending}
-let removedPaths=[];   // storage-пути для удаления после сохранения
+let formImages=[];     // {id, url, isPending}
 let formSizes=[];      // ["S","M"]
 let formSpecs=[];      // [{name,value}]
 const migrated=new Set();
@@ -294,9 +295,7 @@ function renderPhotos(){
 function removePhoto(id){
   const idx=formImages.findIndex(x=>x.id===id);
   if(idx<0)return;
-  const [img]=formImages.splice(idx,1);
-  if(img.isPending&&img.url.startsWith("blob:"))URL.revokeObjectURL(img.url);
-  if(!img.isPending&&img.path)removedPaths.push(img.path);
+  formImages.splice(idx,1);
   renderPhotos();
 }
 function setMainPhoto(id){
@@ -306,37 +305,45 @@ function setMainPhoto(id){
   formImages.unshift(img);
   renderPhotos();
 }
-function compressImage(file){
+
+/* Сжимаем картинку через canvas в JPEG Data URL */
+function drawToDataUrl(img,maxW,quality){
+  let w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)throw new Error("Некорректное изображение");
+  if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+  const canvas=document.createElement("canvas");
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  return canvas.toDataURL("image/jpeg",quality);
+}
+function fileToDataUrl(file){
   return new Promise((resolve,reject)=>{
     const img=new Image();
     const url=URL.createObjectURL(file);
     img.onload=()=>{
       URL.revokeObjectURL(url);
-      let w=img.naturalWidth,h=img.naturalHeight;
-      if(w>MAX_W){h=Math.round(h*MAX_W/w);w=MAX_W;}
-      const canvas=document.createElement("canvas");
-      canvas.width=w;canvas.height=h;
-      const ctx=canvas.getContext("2d");
-      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
-      ctx.drawImage(img,0,0,w,h);
-      canvas.toBlob(blob=>{
-        if(blob)resolve(blob);else reject(new Error("Не удалось сжать изображение"));
-      },"image/jpeg",JPEG_Q);
+      try{
+        let dataUrl=drawToDataUrl(img,MAX_W_1,Q_1);
+        if(dataUrl.length>DATA_URL_SOFT_LIMIT){
+          dataUrl=drawToDataUrl(img,MAX_W_2,Q_2);
+        }
+        resolve(dataUrl);
+      }catch(e){reject(e);}
     };
     img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Не удалось загрузить изображение"));};
     img.src=url;
   });
 }
 async function handleFiles(fileList){
-  const files=Array.from(fileList);
+  const files=Array.from(fileList).filter(f=>f.type.startsWith("image/"));
   if(!files.length)return;
   setStatus("Сжимаем фотографии…");
   for(const file of files){
-    if(!file.type.startsWith("image/"))continue;
     try{
-      const blob=await compressImage(file);
-      const url=URL.createObjectURL(blob);
-      formImages.push({id:uid(),url,blob,path:null,isPending:true});
+      const dataUrl=await fileToDataUrl(file);
+      formImages.push({id:uid(),url:dataUrl,isPending:true});
     }catch(e){setStatus("Ошибка фото: "+e.message);}
   }
   setStatus("");
@@ -347,7 +354,7 @@ $("addUrlBtn").onclick=()=>{
   const inp=$("photoUrl"),url=inp.value.trim();
   if(!url)return;
   if(!/^https?:\/\//i.test(url)){setStatus("URL должен начинаться с http:// или https://");return;}
-  formImages.push({id:uid(),url,path:null,isPending:false});
+  formImages.push({id:uid(),url,isPending:false});
   inp.value="";setStatus("");renderPhotos();
 };
 
@@ -392,8 +399,7 @@ $("addSpecBtn").onclick=()=>{formSpecs.push({name:"",value:""});renderSpecs();};
 function showForm(){$("listView").classList.add("hidden");$("formView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
 function showList(){$("formView").classList.add("hidden");$("listView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
 function clearFormState(){
-  formImages.forEach(img=>{if(img.isPending&&img.url.startsWith("blob:"))URL.revokeObjectURL(img.url);});
-  formImages=[];removedPaths=[];formSizes=[];formSpecs=[];editingId=null;
+  formImages=[];formSizes=[];formSpecs=[];editingId=null;
 }
 function cancelForm(){clearFormState();setStatus("");showList();}
 $("backBtn").onclick=cancelForm;
@@ -429,7 +435,7 @@ function openEdit(id){
   $("color").value=p.color||"";
   $("fabric").value=p.fabric||"";
   $("statusSel").value=p.status==="hidden"?"hidden":"published";
-  formImages=p.images.map(img=>({id:uid(),url:img.url,path:img.path,isPending:false}));
+  formImages=p.images.map(img=>({id:uid(),url:img.url,isPending:false}));
   formSizes=[...p.sizes];
   formSpecs=p.specs.map(s=>({name:s.name||"",value:s.value||""}));
   renderPhotos();renderSizes();renderSpecs();
@@ -450,25 +456,19 @@ $("saveBtn").onclick=async()=>{
   if(priceRaw===""||!Number.isFinite(price)||price<0){setStatus("Укажите корректную цену.");return;}
   if(oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0)){setStatus("Некорректная старая цена.");return;}
 
+  // Готовим финальный массив изображений и проверяем суммарный размер строк
+  const finalImages=formImages.map(img=>({url:img.url}));
+  let totalChars=0;
+  for(const img of finalImages)totalChars+=img.url.length;
+  if(totalChars>TOTAL_CHARS_LIMIT){
+    setStatus("Слишком много фото для одного товара, оставьте до 5–6 снимков (или используйте ссылки на фото).");
+    return;
+  }
+
   const saveBtn=$("saveBtn");
   saveBtn.disabled=true;
   setStatus("Сохраняем…");
   try{
-    // 1) загружаем новые (pending) фото в Storage
-    const finalImages=[];
-    for(const img of formImages){
-      if(img.isPending&&img.blob){
-        const path=`products/${Date.now()}_${uid()}.jpg`;
-        const fileRef=ref(storage,path);
-        await uploadBytes(fileRef,img.blob,{contentType:"image/jpeg"});
-        const url=await getDownloadURL(fileRef);
-        finalImages.push({url,path});
-        if(img.url.startsWith("blob:"))URL.revokeObjectURL(img.url);
-      }else{
-        finalImages.push({url:img.url,path:img.path||null});
-      }
-    }
-
     const data={
       name,category,price,oldPrice,
       description:$("description").value.trim(),
@@ -493,12 +493,6 @@ $("saveBtn").onclick=async()=>{
       await addDoc(collection(db,"products"),{...data,createdAt:serverTimestamp()});
     }
 
-    // 2) удаляем из Storage файлы, которые пользователь убрал из товара
-    for(const path of removedPaths){
-      try{await deleteObject(ref(storage,path));}catch(e){console.warn("Не удалось удалить файл",path,e);}
-    }
-    removedPaths=[];
-
     setStatus("Товар сохранён. Изменения сразу появились на витрине.");
     clearFormState();
     showList();
@@ -516,9 +510,6 @@ async function removeProduct(id){
   if(!confirm(`Удалить товар «${p.name}»? Это действие нельзя отменить.`))return;
   try{
     await deleteDoc(doc(db,"products",id));
-    for(const img of p.images){
-      if(img.path){try{await deleteObject(ref(storage,img.path));}catch(e){console.warn(e);}}
-    }
   }catch(e){
     alert("Не удалось удалить товар: "+e.message);
   }
