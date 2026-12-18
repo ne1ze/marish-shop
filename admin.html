@@ -5,7 +5,9 @@
 <title>MARISH — управление магазином</title>
 <style>
 :root{--bg:#f8f6f2;--paper:#fffefa;--ink:#292722;--muted:#817c72;--line:#e8e2d9;--accent:#9a765c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
 .wrap{width:min(980px,calc(100% - 28px));margin:40px auto}.brand{text-align:center;font:34px Georgia;letter-spacing:.2em}.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.14em;margin:8px 0 28px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 12px 40px #2927220a}
 h1,h2{font-family:Georgia;font-weight:400}h1{font-size:30px;margin:0}h2{font-size:25px;margin:0 0 16px}
@@ -49,8 +51,6 @@ button:disabled{opacity:.55;cursor:wait}
 .mini.danger{color:#9b4b3d;border-color:#e3c9c1}
 .photo-empty{color:var(--muted);font-size:12px;padding:14px;border:1px dashed var(--line);border-radius:10px;text-align:center;margin-bottom:10px}
 .photo-controls{display:flex;flex-direction:column;gap:8px}
-.url-row{display:flex;gap:8px}
-.url-row input{flex:1}
 .size-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:8px}
 .chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:11px;cursor:pointer}
 .chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -59,9 +59,31 @@ button:disabled{opacity:.55;cursor:wait}
 .spec-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
 .spec-empty{color:var(--muted);font-size:12px;padding:8px 0}
 .note{color:var(--muted);font-size:11px;margin:6px 0 0}
+.new-cat-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.new-cat-row input{flex:1;min-width:120px}
+.new-cat-row button{flex:0 0 auto;white-space:nowrap;padding:10px 14px}
 
-@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{margin:20px auto}.panel{padding:17px}.brand{font-size:29px}
-  .admin-item{flex-wrap:wrap}.admin-item .row-actions{width:100%}.spec-row{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){
+  .wrap{margin:20px auto}
+  .panel{padding:17px}
+  .brand{font-size:29px}
+  .grid{grid-template-columns:1fr}
+  input,select,textarea{font-size:16px;min-height:44px}
+  button,.btn{min-height:44px}
+  .chip{min-height:44px;display:inline-flex;align-items:center;padding:10px 16px}
+  .mini{min-height:38px;padding:8px 12px;font-size:12px}
+  .admin-item{flex-wrap:wrap}
+  .admin-item .thumb{flex:0 0 56px;width:56px;height:56px}
+  .admin-item .info{flex:1 1 calc(100% - 70px);min-width:0}
+  .admin-item .row-actions{width:100%;justify-content:flex-start}
+  .admin-item .row-actions button{flex:1 1 auto;min-width:120px}
+  .spec-row{display:flex;flex-direction:column;gap:6px}
+  .photo-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  .new-cat-row button{width:100%}
+}
+@media(max-width:420px){
+  .nav{padding:15px 16px}
+}
 </style></head>
 <body><main class="wrap"><div class="brand">MARISH</div><div class="sub">ПАНЕЛЬ УПРАВЛЕНИЯ МАГАЗИНОМ</div>
 
@@ -92,12 +114,17 @@ button:disabled{opacity:.55;cursor:wait}
 
       <div class="grid">
         <div><label for="name">Название товара *</label><input id="name" placeholder="Например, платье «Нежность»"></div>
-        <div><label for="category">Категория *</label>
+        <div>
+          <label for="category">Категория *</label>
           <select id="category">
             <option>Платья</option><option>Костюмы</option><option>Верхняя одежда</option>
             <option>Блузы и рубашки</option><option>Юбки и брюки</option><option>Аксессуары</option>
             <option>Другое</option>
           </select>
+          <div class="new-cat-row">
+            <input id="newCategory" placeholder="Например, Кардиганы">
+            <button type="button" class="secondary" id="addCategoryBtn" title="Добавить категорию">Добавить категорию</button>
+          </div>
         </div>
         <div><label for="price">Цена, ₽ *</label><input id="price" type="number" min="0" step="1" placeholder="2500"></div>
         <div><label for="oldPrice">Старая цена, ₽ (необязательно)</label><input id="oldPrice" type="number" min="0" step="1" placeholder="3200"></div>
@@ -108,10 +135,6 @@ button:disabled{opacity:.55;cursor:wait}
       <div class="photo-grid" id="photoGrid"></div>
       <div class="photo-controls">
         <input id="photoFiles" type="file" accept="image/*" multiple>
-        <div class="url-row">
-          <input id="photoUrl" type="url" placeholder="https://... ссылка на фото">
-          <button class="secondary" id="addUrlBtn">Добавить URL</button>
-        </div>
       </div>
 
       <label for="description">Описание</label>
@@ -163,7 +186,7 @@ const firebaseConfig = {
 };
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -176,6 +199,7 @@ const DATA_URL_SOFT_LIMIT=180000;
 const TOTAL_CHARS_LIMIT=850*1024;
 
 let editingId=null, productsCache=[], unsubscribe=null;
+let savedCategories=[];  // категории из settings/categories
 let formImages=[];   // [{id, url, isPending}]  url — строка: https://... или data:image/jpeg;base64,...
 let formSizes=[];    // ["S","M"]
 let formSpecs=[];    // [{name,value}]
@@ -209,6 +233,75 @@ function normalize(p){
     color:p.color||"",fabric:p.fabric||"",description:p.description||""};
 }
 
+/* ---------- категории ---------- */
+function allCategories(){
+  const result=[];const seen=new Set();
+  const add=c=>{
+    const s=String(c??"").trim();
+    if(!s)return;
+    const k=s.toLowerCase();
+    if(seen.has(k))return;
+    seen.add(k);
+    result.push(s);
+  };
+  CATEGORIES.forEach(add);
+  savedCategories.forEach(add);
+  productsCache.forEach(p=>add(p.category));
+  return result;
+}
+function populateCategorySelect(selectedValue){
+  const sel=$("category");
+  const cats=allCategories();
+  let val=selectedValue;
+  if(val==null||val===""){
+    val=cats.includes(sel.value)?sel.value:(cats[0]||CATEGORIES[0]);
+  }
+  sel.innerHTML=cats.map(c=>`<option value="${safe(c)}"${c===val?" selected":""}>${safe(c)}</option>`).join("");
+  if(!cats.includes(val)&&val){
+    const opt=document.createElement("option");
+    opt.value=val;opt.textContent=val;opt.selected=true;
+    sel.appendChild(opt);
+  }
+}
+async function loadSavedCategories(){
+  try{
+    const snap=await getDoc(doc(db,"settings","categories"));
+    if(snap.exists()&&Array.isArray(snap.data().items)){
+      savedCategories=snap.data().items.map(x=>String(x).trim()).filter(Boolean);
+    }
+  }catch(e){console.warn("Не удалось загрузить категории:",e);}
+}
+async function addCategory(){
+  const inp=$("newCategory");
+  const v=inp.value.trim();
+  if(!v){setStatus("Введите название категории.");return;}
+  const existing=allCategories().find(c=>c.toLowerCase()===v.toLowerCase());
+  if(existing){
+    setStatus("Категория «"+existing+"» уже есть — выбрал её.");
+    inp.value="";populateCategorySelect(existing);
+    return;
+  }
+  try{
+    const ref=doc(db,"settings","categories");
+    const snap=await getDoc(ref);
+    let items=(snap.exists()&&Array.isArray(snap.data().items))?snap.data().items.map(x=>String(x).trim()).filter(Boolean):[];
+    if(!items.some(c=>c.toLowerCase()===v.toLowerCase())){
+      items.push(v);
+      await setDoc(ref,{items,updatedAt:serverTimestamp()},{merge:true});
+    }
+    if(!savedCategories.some(c=>c.toLowerCase()===v.toLowerCase()))savedCategories.push(v);
+    inp.value="";
+    populateCategorySelect(v);
+    setStatus("Категория «"+v+"» добавлена и выбрана.");
+  }catch(e){
+    setStatus("Не удалось сохранить категорию: "+e.message);
+  }
+}
+$("addCategoryBtn").onclick=addCategory;
+$("newCategory").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();addCategory();}
+});
+
 /* ---------- авторизация ---------- */
 onAuthStateChanged(auth,async user=>{
   dashboard.classList.add("hidden");denied.classList.add("hidden");
@@ -226,11 +319,16 @@ onAuthStateChanged(auth,async user=>{
     dashboard.style.setProperty("display", "block", "important");
     $("who").textContent=user.email||"";
 
+    await loadSavedCategories();
+
     $("listStatus").textContent="";
     unsubscribe=onSnapshot(collection(db,"products"),snap=>{
       productsCache=snap.docs.map(d=>normalize({id:d.id,...d.data()}));
       migrateMissingStatus(snap);
       renderList();
+      if(!$("formView").classList.contains("hidden")){
+        populateCategorySelect($("category").value);
+      }
     },e=>{$("listStatus").textContent="Ошибка загрузки: "+e.message;});
   }catch(e){
     denied.classList.remove("hidden");
@@ -357,13 +455,6 @@ async function handleFiles(fileList){
   renderPhotos();
 }
 $("photoFiles").onchange=async e=>{await handleFiles(e.target.files);e.target.value="";};
-$("addUrlBtn").onclick=()=>{
-  const inp=$("photoUrl"),url=inp.value.trim();
-  if(!url)return;
-  if(!/^https?:\/\//i.test(url)){setStatus("URL должен начинаться с http:// или https://");return;}
-  formImages.push({id:uid(),url,isPending:false});
-  inp.value="";setStatus("");renderPhotos();
-};
 
 /* ---------- размеры ---------- */
 function renderSizes(){
@@ -416,13 +507,14 @@ $("addBtn").onclick=()=>{
   $("formTitle").textContent="Добавить товар";
   $("saveBtn").textContent="Сохранить товар";
   $("name").value="";
-  $("category").value=CATEGORIES[0];
+  populateCategorySelect(CATEGORIES[0]);
   $("price").value="";
   $("oldPrice").value="";
   $("description").value="";
   $("color").value="";
   $("fabric").value="";
   $("statusSel").value="published";
+  $("newCategory").value="";
   renderPhotos();renderSizes();renderSpecs();
   setStatus("");
   showForm();
@@ -435,13 +527,14 @@ function openEdit(id){
   $("formTitle").textContent="Редактировать товар";
   $("saveBtn").textContent="Сохранить изменения";
   $("name").value=p.name||"";
-  $("category").value=CATEGORIES.includes(p.category)?p.category:"Другое";
+  populateCategorySelect(p.category||CATEGORIES[0]);
   $("price").value=p.price;
   $("oldPrice").value=p.oldPrice!=null?p.oldPrice:"";
   $("description").value=p.description||"";
   $("color").value=p.color||"";
   $("fabric").value=p.fabric||"";
   $("statusSel").value=p.status==="hidden"?"hidden":"published";
+  $("newCategory").value="";
   formImages=p.images.map(url=>({id:uid(),url,isPending:false}));
   formSizes=[...p.sizes];
   formSpecs=p.specs.map(s=>({name:s.name||"",value:s.value||""}));
@@ -463,12 +556,12 @@ $("saveBtn").onclick=async()=>{
   if(priceRaw===""||!Number.isFinite(price)||price<0){setStatus("Укажите корректную цену.");return;}
   if(oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0)){setStatus("Некорректная старая цена.");return;}
 
-  /* Фото сохраняем как массив строк URL: https://... или data:image/jpeg;base64,... */
+  /* Фото сохраняем как массив строк URL: data:image/jpeg;base64,... */
   const finalImages=formImages.map(img=>img.url).filter(Boolean);
   let totalChars=0;
   for(const u of finalImages)totalChars+=u.length;
   if(totalChars>TOTAL_CHARS_LIMIT){
-    setStatus("Слишком много фото для одного товара, оставьте до 5–6 снимков (или используйте ссылки на фото).");
+    setStatus("Слишком много фото для одного товара, оставьте до 5–6 снимков.");
     return;
   }
 
