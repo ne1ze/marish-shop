@@ -340,14 +340,14 @@ $("newCategoryInput").addEventListener("keydown",e=>{
 
 /* ---------- авторизация ---------- */
 onAuthStateChanged(auth,async user=>{
-  dashboard.classList.add("hidden");denied.classList.add("hidden");
+  dashboard.classList.add("hidden");dashboard.style.display="none";denied.classList.add("hidden");denied.style.display="none";
   if(unsubscribe){unsubscribe();unsubscribe=null;}
   if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
   if(!user){login.style.display="";login.classList.remove("hidden");return;}
   login.classList.add("hidden");
   try{
     const adminSnap=await getDoc(doc(db,"admins",user.uid));
-    if(!adminSnap.exists()){denied.classList.remove("hidden");return;}
+    if(!adminSnap.exists()){denied.style.display="";denied.classList.remove("hidden");return;}
     login.classList.add("hidden");
     denied.classList.add("hidden");
     dashboard.classList.remove("hidden");
@@ -370,7 +370,7 @@ onAuthStateChanged(auth,async user=>{
 
     startOrdersListener();
   }catch(e){
-    denied.classList.remove("hidden");
+    denied.style.display="";denied.classList.remove("hidden");
     denied.querySelector("p").textContent="Не удалось проверить права администратора: "+e.message;
   }
 });
