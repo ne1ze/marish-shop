@@ -333,9 +333,11 @@ async function addCategory(){
     setStatus("Не удалось сохранить категорию: "+e.message);
   }
 }
-$("addCategoryBtn").onclick=addCategory;
-$("newCategoryInput").addEventListener("keydown",e=>{
-  if(e.key==="Enter"){e.preventDefault();addCategory();}
+const addCatBtn = $("addCategoryBtn");
+const newCatInp = $("newCategoryInput");
+if (addCatBtn) addCatBtn.onclick = addCategory;
+if (newCatInp) newCatInp.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); addCategory(); }
 });
 
 /* ---------- авторизация ---------- */
