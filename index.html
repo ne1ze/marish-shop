@@ -7,21 +7,14 @@
   <title>MARISH — женская одежда</title>
   <style>
     :root {
-      --bg: #f8f6f2;
-      --paper: #fffefa;
-      --ink: #292722;
-      --muted: #817c72;
-      --line: #e8e2d9;
-      --accent: #9a765c;
-      --accent-dark: #76563f;
-      --soft: #eee7df;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: Arial, Helvetica, sans-serif;
+      --bg: #f8f6f2; --paper: #fffefa; --ink: #292722; --muted: #817c72;
+      --line: #e8e2d9; --accent: #9a765c; --accent-dark: #76563f; --soft: #eee7df;
+      --serif: Georgia, "Times New Roman", serif; --sans: Arial, Helvetica, sans-serif;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
-    button, input, select { font: inherit; }
+    button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     .announcement { background: #302d28; color: #f8f5ef; text-align: center; padding: 9px 14px; font-size: 11px; letter-spacing: .12em; }
     header { position: sticky; top: 0; z-index: 20; background: rgba(248,246,242,.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
@@ -33,7 +26,6 @@
     .cart-button, .profile-button { width: 132px; height: 50px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--ink); color: var(--ink); background: transparent; padding: 0 12px; font-size: 11px; letter-spacing: .06em; border-radius: 999px; white-space: nowrap; }
     .cart-button:hover, .profile-button:hover { background: var(--ink); color: white; }
     .cart-count { display: inline-grid; place-items: center; flex: 0 0 19px; background: var(--ink); color: white; width: 19px; height: 19px; border-radius: 50%; margin-left: 2px; font-size: 10px; }
-    .profile-button { white-space: nowrap; }
     .hero { max-width: 1180px; margin: 0 auto; padding: 58px 24px 48px; display: grid; grid-template-columns: 1.02fr .98fr; gap: 42px; align-items: center; }
     .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .2em; font-size: 10px; font-weight: bold; }
     h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 6vw, 76px); line-height: .99; margin: 19px 0 22px; }
@@ -41,7 +33,6 @@
     .primary { display: inline-block; border: 1px solid var(--ink); background: var(--ink); color: white; text-decoration: none; padding: 15px 23px; margin-top: 18px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; transition: .2s; border-radius: 999px; }
     .primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
     .hero-image { min-height: 470px; background: linear-gradient(135deg,#e7ded3,#cbb9a7); position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 22px; }
-    .hero-image img { width: 100%; height: 100%; min-height: 470px; object-fit: cover; display: block; }
     .hero-placeholder { text-align: center; color: #6f5c4c; padding: 30px; }
     .hero-placeholder strong { display: block; font-family: var(--serif); font-size: 40px; font-weight: 400; letter-spacing: .1em; }
     .hero-placeholder span { display: block; margin-top: 10px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
@@ -91,24 +82,21 @@
     .checkout:disabled { opacity: .45; cursor: not-allowed; }
     .profile-modal { position: fixed; z-index: 50; inset: 0; display: none; place-items: center; padding: 18px; background: rgba(25,23,20,.48); }
     .profile-modal.open { display: grid; }
-    .profile-card { width: min(420px,100%); background: var(--paper); border-radius: 22px; padding: 25px; box-shadow: 0 20px 70px rgba(0,0,0,.15); }
+    .profile-card { width: min(460px,100%); max-height: 92vh; overflow-y: auto; background: var(--paper); border-radius: 22px; padding: 25px; box-shadow: 0 20px 70px rgba(0,0,0,.15); }
     .profile-card h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; margin: 0 0 8px; }
     .profile-card p { color: var(--muted); font-size: 12px; line-height: 1.6; }
     .profile-card label { display: block; font-size: 11px; color: var(--muted); margin: 15px 0 6px; }
-    .profile-card input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: white; color: var(--ink); }
-    .profile-actions { display: flex; gap: 9px; margin-top: 18px; }
-    .profile-actions button { flex: 1; border-radius: 999px; padding: 12px; border: 1px solid var(--ink); background: var(--ink); color: white; font-size: 11px; }
+    .profile-card input, .profile-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: white; color: var(--ink); font-size: 14px; }
+    .profile-actions { display: flex; gap: 9px; margin-top: 18px; flex-wrap:wrap; }
+    .profile-actions button { flex: 1; border-radius: 999px; padding: 12px; border: 1px solid var(--ink); background: var(--ink); color: white; font-size: 11px; min-height:44px; }
     .profile-actions .secondary { background: transparent; color: var(--ink); }
-    .profile-card input { margin-bottom: 4px; }
-    .profile-actions { flex-wrap:wrap; }
-    .profile-actions button { min-height:44px; }
     #accountStatus { min-height:18px; overflow-wrap:anywhere; }
     #adminPanelLink { margin-top:12px; }
     .hint { color: var(--muted); font-size: 10px; line-height: 1.6; margin-top: 10px; }
     .empty { color: var(--muted); text-align: center; padding: 35px 10px; font-size: 13px; }
     @media (max-width: 800px) {
       .hero { grid-template-columns: 1fr; padding-top: 38px; gap: 25px; }
-      .hero-image, .hero-image img { min-height: 330px; }
+      .hero-image { min-height: 330px; }
       .products { grid-template-columns: repeat(2,1fr); gap: 23px 13px; }
       .navlinks { display: flex; gap: 8px; }
       .navlinks a { display: none; }
@@ -128,29 +116,25 @@
     .product-extra{color:var(--muted);font-size:11px;margin-top:4px}
     .product-specs{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:11px;color:var(--muted)}
 
-    /* Quick View / карточка товара на весь экран */
     .quick-view { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
     .quick-view.open { display: flex; }
     .qv-backdrop { position: absolute; inset: 0; background: rgba(25,23,20,.55); }
     .qv-panel { position: relative; width: min(1080px, 100%); max-height: 92vh; overflow: auto; background: var(--paper); border-radius: 22px; padding: 22px; box-shadow: 0 30px 90px rgba(0,0,0,.25); }
     .qv-close { position: absolute; top: 14px; right: 16px; z-index: 3; border: 0; background: rgba(255,254,250,.92); width: 40px; height: 40px; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
     .qv-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px; }
-    .qv-gallery { position: relative; }
     .qv-stage { position: relative; aspect-ratio: 4/5; background: var(--soft); border-radius: 16px; overflow: hidden; }
     .qv-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .qv-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: #9b8c7c; font-family: var(--serif); font-size: 24px; text-align: center; padding: 16px; }
     .qv-placeholder small { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: .12em; margin-top: 8px; color: var(--muted); }
     .qv-nav { position: absolute; top: 50%; transform: translateY(-50%); border: 0; background: rgba(255,254,250,.92); color: var(--ink); width: 42px; height: 42px; border-radius: 50%; font-size: 24px; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-    .qv-prev { left: 10px; }
-    .qv-next { right: 10px; }
+    .qv-prev { left: 10px; } .qv-next { right: 10px; }
     .qv-thumbs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
     .qv-thumb { flex: 0 0 72px; width: 72px; height: 72px; border: 2px solid transparent; border-radius: 10px; padding: 0; overflow: hidden; background: #fff; }
     .qv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .qv-thumb.active { border-color: var(--accent); }
     .qv-counter { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
-    .qv-info { padding: 6px 6px 6px 0; }
-    .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .18em; font-size: 10px; font-weight: bold; }
     .qv-name { font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); font-weight: 400; margin: 8px 0 10px; line-height: 1.1; }
+    .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .18em; font-size: 10px; font-weight: bold; }
     .qv-price { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
     .qv-old { color: var(--muted); text-decoration: line-through; font-size: 14px; }
     .qv-current { font-size: 22px; font-weight: bold; }
@@ -166,13 +150,43 @@
     .qv-spec { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
     .qv-spec span:first-child { color: var(--muted); }
     .qv-add { width: 100%; border: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 14px; border-radius: 999px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-top: 8px; }
-    .qv-add:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    /* Окно подтверждения заказа */
+    .order-modal { position: fixed; z-index: 110; inset: 0; display: none; place-items: center; padding: 18px; background: rgba(25,23,20,.55); }
+    .order-modal.open { display: grid; }
+    .order-card { width: min(480px,100%); max-height: 92vh; overflow-y: auto; background: var(--paper); border-radius: 22px; padding: 25px; box-shadow: 0 20px 70px rgba(0,0,0,.2); }
+    .order-card h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; margin: 0 0 6px; }
+    .order-card p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .order-num { font-family: var(--serif); font-size: 44px; letter-spacing: .08em; text-align: center; margin: 14px 0; color: var(--ink); }
+    .order-card label { display: block; font-size: 11px; color: var(--muted); margin: 12px 0 6px; }
+    .order-card input, .order-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; color: var(--ink); font-size: 14px; font-family: inherit; }
+    .order-card textarea { resize: vertical; min-height: 70px; }
+    .order-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .order-btns button, .order-btns a { width: 100%; text-align: center; border-radius: 999px; padding: 14px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; min-height: 44px; }
+    .order-btns .secondary { background: transparent; color: var(--ink); }
+    .order-btns .wa { background: #277b50; border-color: #277b50; }
+    .order-btns .copy { background: transparent; color: var(--ink); }
+    .order-note { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+
+    /* Мои заказы в профиле */
+    .my-orders { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .my-orders h4 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin: 0 0 10px; }
+    .my-order { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; margin-bottom: 8px; font-size: 12px; }
+    .my-order-num { font-family: var(--serif); font-size: 16px; letter-spacing: .05em; }
+    .my-order-status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; letter-spacing: .05em; background: #f4eee8; color: #8b654c; margin-left: 8px; }
+    .my-order-status.st-paid { background: #e6f2ea; color: #277b50; }
+    .my-order-status.st-cancel { background: #f3e6e2; color: #9b4b3d; }
+    .my-order-info { color: var(--muted); margin-top: 4px; }
+    .my-order-total { margin-top: 6px; font-weight: bold; }
+    .my-order-empty { color: var(--muted); font-size: 12px; padding: 10px 0; }
+
     @media (max-width: 800px) {
       .quick-view { padding: 0; }
       .qv-panel { width: 100%; max-height: 100vh; height: 100vh; border-radius: 0; padding: 16px; }
       .qv-grid { grid-template-columns: 1fr; gap: 18px; }
       .qv-stage { aspect-ratio: 1/1; }
       .qv-thumb { flex-basis: 60px; width: 60px; height: 60px; }
+      .order-num { font-size: 38px; }
     }
   </style>
 </head>
@@ -274,6 +288,10 @@
           <button class="secondary" id="accountLogout">Выйти из аккаунта</button>
           <button id="accountClose">Закрыть</button>
         </div>
+        <div class="my-orders" id="myOrders">
+          <h4>Мои заказы</h4>
+          <div id="myOrdersList"><div class="my-order-empty">Заказов пока нет</div></div>
+        </div>
       </section>
       <p id="accountStatus" aria-live="polite"></p>
     </div>
@@ -298,8 +316,32 @@
     </div>
   </div>
 
+  <div class="order-modal" id="orderModal" aria-hidden="true">
+    <div class="order-card">
+      <h3>Заказ оформлен</h3>
+      <p>Сохраните номер заказа. Оплата и отправка — ниже.</p>
+      <div class="order-num" id="orderNum">—</div>
+      <label for="orderName">Имя</label>
+      <input id="orderName" placeholder="Как к вам обращаться">
+      <label for="orderPhone">Телефон или WhatsApp</label>
+      <input id="orderPhone" placeholder="+7 ...">
+      <label for="orderComment">Комментарий (необязательно)</label>
+      <textarea id="orderComment" placeholder="Адрес, пожелания..."></textarea>
+      <div class="order-btns">
+        <button type="button" class="copy" id="copyOrderNum">Скопировать номер</button>
+        <a id="payOrderLink" class="wa" style="display:none" href="#" target="_blank" rel="noopener">Оплатить онлайн</a>
+        <a id="waOrderLink" class="wa" href="#" target="_blank" rel="noopener">Отправить заказ в WhatsApp</a>
+        <button type="button" class="secondary" id="orderClose">Закрыть</button>
+      </div>
+      <div class="order-note" id="orderNote"></div>
+    </div>
+  </div>
+
   <script type="module">
-    const WHATSAPP_NUMBER = "ВСТАВЬТЕ_НОМЕР_МАМЫ";
+    /* ---------- НАСТРОЙКИ ---------- */
+    const WHATSAPP_NUMBER = "ВСТАВЬТЕ_НОМЕР_МАМЫ"; // формат: 7XXXXXXXXXX
+    const PAYMENT_URL = ""; // например, https://yoomoney.ru/... или ссылка на оплату ЮKassa / Robokassa / Т-Касса. Если пусто — показываем инструкцию "переводом/СБП".
+
     const firebaseConfig = {
   apiKey: "AIzaSyAVdppiqotja_aHSCRRq_YSJiipqDmVQk0",
   authDomain: "marish-1.firebaseapp.com",
@@ -310,7 +352,7 @@
   measurementId: "G-D577CMEMPH"
 };
     import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,serverTimestamp,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,serverTimestamp,query,where,addDoc,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
     let products=[],cart=[],activeCategory="Все";
@@ -392,11 +434,44 @@
       "auth/weak-password":"Пароль должен содержать не менее 6 символов.",
       "auth/too-many-requests":"Слишком много попыток. Подожди и повтори."
     }[e.code]||("Ошибка: "+e.message));}
+    let myOrdersUnsub=null;
+    function stopMyOrders(){if(myOrdersUnsub){myOrdersUnsub();myOrdersUnsub=null;}}
+    function startMyOrders(uidVal){
+      stopMyOrders();
+      const listEl=document.getElementById("myOrdersList");
+      if(!listEl)return;
+      listEl.innerHTML='<div class="my-order-empty">Загружаем…</div>';
+      const q=query(collection(db,"orders"),where("userId","==",uidVal));
+      myOrdersUnsub=onSnapshot(q,snap=>{
+        const orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+        orders.sort((a,b)=>{
+          const ta=(a.createdAt&&typeof a.createdAt.toMillis==="function")?a.createdAt.toMillis():0;
+          const tb=(b.createdAt&&typeof b.createdAt.toMillis==="function")?b.createdAt.toMillis():0;
+          return tb-ta;
+        });
+        if(!orders.length){listEl.innerHTML='<div class="my-order-empty">Заказов пока нет</div>';return;}
+        listEl.innerHTML=orders.map(o=>{
+          const st=o.status||"Ожидает оплаты";
+          const cls=st==="Оплачен"||st==="Собирается"||st==="В пути"||st==="Приехал"||st==="Выдан"?"st-paid":(st==="Отменён"?"st-cancel":"");
+          const total=Number(o.total)||0;
+          return '<div class="my-order">'+
+            '<span class="my-order-num">'+esc(o.orderNumber||"—")+'</span>'+
+            '<span class="my-order-status '+cls+'">'+esc(st)+'</span>'+
+            '<div class="my-order-info">'+(o.itemsCount?('Позиций: '+esc(o.itemsCount)):'')+'</div>'+
+            '<div class="my-order-total">'+money(total)+'</div>'+
+          '</div>';
+        }).join("");
+      },err=>{
+        listEl.innerHTML='<div class="my-order-empty">Не удалось загрузить заказы</div>';
+        console.error(err);
+      });
+    }
     async function refreshAccount(user){
       currentUser=user||null;
       if(!user){
         accountSignedOut.style.display="block";accountSignedIn.style.display="none";
         adminPanelLink.style.display="none";document.getElementById("openProfile").textContent="Профиль";
+        stopMyOrders();
         return;
       }
       accountSignedOut.style.display="none";accountSignedIn.style.display="block";
@@ -413,6 +488,7 @@
         document.getElementById("accountRoleText").textContent="Не удалось проверить права доступа.";
         console.error("Admin role check:",e);
       }
+      startMyOrders(user.uid);
     }
     onAuthStateChanged(auth,user=>{refreshAccount(user);});
     document.getElementById("accountLogin").addEventListener("click",async()=>{
@@ -433,18 +509,126 @@
       catch(e){accountStatus.textContent=authMessage(e);}
     });
     document.getElementById("filters").addEventListener("click",e=>{const btn=e.target.closest("button[data-category]");if(!btn)return;activeCategory=btn.dataset.category;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));renderProducts();});
-    document.getElementById("checkout").addEventListener("click",()=>{
-      if(!cart.length)return;
-      if(!/^\d{10,15}$/.test(WHATSAPP_NUMBER)){alert("Сначала укажите номер WhatsApp мамы в начале файла index.html.");return;}
+
+    /* ---------- НОМЕР ЗАКАЗА ---------- */
+    function generateOrderNumber(){
+      const a=String(Math.floor(Math.random()*1000)).padStart(3,"0");
+      const b=String(Math.floor(Math.random()*1000)).padStart(3,"0");
+      return a+"-"+b;
+    }
+
+    /* ---------- ОФОРМЛЕНИЕ ЗАКАЗА ---------- */
+    async function processCheckout(){
       const items=cart.map(x=>{const p=products.find(p=>p.id===x.id);return p?{...p,qty:x.qty}:null;}).filter(Boolean);
       if(!items.length)return;
-      const lines=items.map(p=>`• ${p.name} — ${p.qty} шт. × ${money(Number(p.price)||0)}`);
       const total=items.reduce((s,p)=>s+(Number(p.price)||0)*p.qty,0);
-      let customer={};try{customer=JSON.parse(localStorage.getItem("marishProfile")||"{}");}catch(_){}
-      const customerLine=[currentUser?.email&&`Аккаунт: ${currentUser.email}`,customer.name&&`Имя: ${customer.name}`,customer.phone&&`Телефон: ${customer.phone}`].filter(Boolean).join("\n");
-      const message=`Здравствуйте! Хочу оформить заказ в MARISH:\n${customerLine?customerLine+"\n":""}\n${lines.join("\n")}\n\nИтого: ${money(total)}\n\nПодтвердите, пожалуйста, наличие и как можно получить заказ в Тпиге.`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,"_blank");
+      const orderNumber=generateOrderNumber();
+      const orderItems=items.map(p=>({name:p.name,size:p.size||null,qty:p.qty,price:Number(p.price)||0}));
+      let customer={};
+      try{customer=JSON.parse(localStorage.getItem("marishProfile")||"{}");}catch(_){}
+      try{
+        await addDoc(collection(db,"orders"),{
+          orderNumber,
+          status:"Ожидает оплаты",
+          items:orderItems,
+          itemsCount:items.reduce((s,p)=>s+p.qty,0),
+          total,
+          customerName:customer.name||"",
+          customerPhone:customer.phone||"",
+          comment:customer.comment||"",
+          userId:currentUser?currentUser.uid:null,
+          createdAt:serverTimestamp()
+        });
+      }catch(e){
+        alert("Не удалось сохранить заказ: "+e.message);
+        return;
+      }
+      /* очищаем корзину */
+      cart=[];renderCart();
+      /* открываем окно подтверждения */
+      document.getElementById("orderNum").textContent=orderNumber;
+      document.getElementById("orderName").value=customer.name||"";
+      document.getElementById("orderPhone").value=customer.phone||"";
+      document.getElementById("orderComment").value=customer.comment||"";
+      const payLink=document.getElementById("payOrderLink");
+      if(PAYMENT_URL){
+        payLink.style.display="";
+        payLink.href=PAYMENT_URL+(PAYMENT_URL.includes("?")?"&":"?")+"amount="+encodeURIComponent(total)+"&order="+encodeURIComponent(orderNumber);
+      }else{
+        payLink.style.display="none";
+      }
+      const waLink=document.getElementById("waOrderLink");
+      function buildWaText(){
+        const nm=document.getElementById("orderName").value.trim()||customer.name||"";
+        const ph=document.getElementById("orderPhone").value.trim()||customer.phone||"";
+        const cm=document.getElementById("orderComment").value.trim()||customer.comment||"";
+        const lines=items.map(p=>"• "+p.name+(p.size?(" ("+p.size+")"):"")+" — "+p.qty+" шт. × "+money(Number(p.price)||0));
+        let txt="Здравствуйте! Я оформил(а) заказ в MARISH.\n\n";
+        txt+="Номер заказа: "+orderNumber+"\n\n";
+        txt+=lines.join("\n")+"\n\n";
+        txt+="Итого: "+money(total)+"\n\n";
+        if(nm)txt+="Имя: "+nm+"\n";
+        if(ph)txt+="Телефон: "+ph+"\n";
+        if(cm)txt+="Комментарий: "+cm+"\n";
+        txt+="\nПодтвердите, пожалуйста, наличие и способ получения.";
+        return txt;
+      }
+      function refreshWaLink(){
+        waLink.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(buildWaText());
+      }
+      refreshWaLink();
+      ["orderName","orderPhone","orderComment"].forEach(id=>{
+        document.getElementById(id).addEventListener("input",()=>{
+          const nm=document.getElementById("orderName").value.trim();
+          const ph=document.getElementById("orderPhone").value.trim();
+          const cm=document.getElementById("orderComment").value.trim();
+          try{localStorage.setItem("marishProfile",JSON.stringify({name:nm,phone:ph,comment:cm}));}catch(_){}
+          refreshWaLink();
+        });
+      });
+      document.getElementById("orderNote").textContent=PAYMENT_URL?"После оплаты пришлите, пожалуйста, номер заказа в WhatsApp.":"Оплата — переводом или по СБП. Номер заказа: "+orderNumber+". Пришлите подтверждение в WhatsApp.";
+      const modal=document.getElementById("orderModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden","false");
+      document.body.style.overflow="hidden";
+    }
+    document.getElementById("checkout").addEventListener("click",()=>{
+      if(!cart.length)return;
+      if(!/^\d{10,15}$/.test(WHATSAPP_NUMBER)&&!PAYMENT_URL){
+        alert("Сначала укажите номер WhatsApp мамы (WHATSAPP_NUMBER) или ссылку PAYMENT_URL в начале файла index.html.");
+        return;
+      }
+      processCheckout();
     });
+    document.getElementById("orderClose").addEventListener("click",()=>{
+      const modal=document.getElementById("orderModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden","true");
+      document.body.style.overflow="";
+    });
+    document.getElementById("orderModal").addEventListener("click",e=>{
+      if(e.target.id==="orderModal"){
+        document.getElementById("orderModal").classList.remove("open");
+        document.body.style.overflow="";
+      }
+    });
+    document.getElementById("copyOrderNum").addEventListener("click",async()=>{
+      const text=document.getElementById("orderNum").textContent;
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(text);
+        }else{
+          const ta=document.createElement("textarea");
+          ta.value=text;document.body.appendChild(ta);ta.select();
+          document.execCommand("copy");document.body.removeChild(ta);
+        }
+        const btn=document.getElementById("copyOrderNum");
+        const old=btn.textContent;
+        btn.textContent="Скопировано ✓";
+        setTimeout(()=>{btn.textContent=old;},1800);
+      }catch(e){alert("Не удалось скопировать: "+e.message);}
+    });
+
     onSnapshot(
       query(collection(db,"products"),where("status","==","published")),
       snap=>{products=snap.docs.map(d=>normalizeProduct({id:d.id,...d.data()}));renderProducts();syncCart();},
@@ -454,7 +638,6 @@
 
     /* ---------- Quick View ---------- */
     let qvProduct=null,qvImages=[],qvIndex=0,qvTouchX=null;
-
     function collectQvImages(p){
       const raw=[];
       const push=x=>{if(x)raw.push(x);};
@@ -471,7 +654,6 @@
       }).filter(Boolean);
       return [...new Set(urls)];
     }
-
     function renderQvGallery(){
       const media=document.getElementById("qvStageMedia");
       const thumbs=document.getElementById("qvThumbs");
@@ -496,7 +678,6 @@
       thumbs.innerHTML=qvImages.map((u,i)=>`<button type="button" class="qv-thumb ${i===qvIndex?"active":""}" data-qv-thumb="${i}"><img src="${esc(u)}" alt=""></button>`).join("");
       thumbs.querySelectorAll("[data-qv-thumb]").forEach(b=>b.onclick=()=>{qvIndex=+b.dataset.qvThumb;renderQvGallery();});
     }
-
     function renderQvInfo(){
       const p=qvProduct;
       const box=document.getElementById("qvInfo");
@@ -522,7 +703,6 @@
       });
       document.getElementById("qvAdd").onclick=()=>{addToCart(pid);};
     }
-
     function openQuickView(id){
       const p=products.find(x=>x.id===id);
       if(!p)return;
@@ -537,7 +717,6 @@
       document.body.style.overflow="hidden";
     }
     window.openQuickView=openQuickView;
-
     function closeQuickView(){
       const qv=document.getElementById("quickView");
       qv.classList.remove("open");
@@ -545,12 +724,10 @@
       document.body.style.overflow="";
       qvProduct=null;qvImages=[];qvIndex=0;
     }
-
     document.getElementById("qvClose").onclick=closeQuickView;
     document.querySelector("[data-qv-close]").onclick=closeQuickView;
     document.getElementById("qvPrev").onclick=()=>{if(qvImages.length>1){qvIndex=(qvIndex-1+qvImages.length)%qvImages.length;renderQvGallery();}};
     document.getElementById("qvNext").onclick=()=>{if(qvImages.length>1){qvIndex=(qvIndex+1)%qvImages.length;renderQvGallery();}};
-
     document.addEventListener("keydown",e=>{
       const qv=document.getElementById("quickView");
       if(!qv.classList.contains("open"))return;
@@ -558,7 +735,6 @@
       else if(e.key==="ArrowLeft"&&qvImages.length>1){qvIndex=(qvIndex-1+qvImages.length)%qvImages.length;renderQvGallery();}
       else if(e.key==="ArrowRight"&&qvImages.length>1){qvIndex=(qvIndex+1)%qvImages.length;renderQvGallery();}
     });
-
     const qvStage=document.getElementById("qvStage");
     qvStage.addEventListener("touchstart",e=>{qvTouchX=e.touches[0].clientX;},{passive:true});
     qvStage.addEventListener("touchend",e=>{
