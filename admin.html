@@ -209,6 +209,10 @@ button:disabled{opacity:.55;cursor:wait}
 
 </main>
 <script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyAVdppiqotja_aHSCRRq_YSJiipqDmVQk0",
   authDomain: "marish-1.firebaseapp.com",
@@ -218,9 +222,6 @@ const firebaseConfig = {
   appId: "1:471444167666:web:0c3b3ccc4d91ee9aea296b",
   measurementId: "G-D577CMEMPH"
 };
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc,setDoc,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -246,7 +247,22 @@ const login=$("login"),dashboard=$("dashboard"),denied=$("denied");
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
-const setStatus=m=>{$("statusAdmin").textContent=m;};
+const setStatus=m=>{const el=$("statusAdmin");if(el)el.textContent=m;};
+
+/* ---------- показ секций ---------- */
+function showSection(el){
+  [login,denied,dashboard].forEach(sec=>{
+    if(!sec)return;
+    if(sec===el){
+      sec.classList.remove("hidden");
+      sec.style.setProperty("display","block","important");
+    }else{
+      sec.classList.add("hidden");
+      sec.style.setProperty("display","none","important");
+    }
+  });
+}
+showSection(login);
 
 function normalize(p){
   let images=[];
@@ -287,6 +303,7 @@ function allCategories(){
 }
 function populateCategorySelect(selectedValue){
   const sel=$("category");
+  if(!sel)return;
   const cats=allCategories();
   let val=selectedValue;
   if(val==null||val===""){
@@ -309,6 +326,7 @@ async function loadSavedCategories(){
 }
 async function addCategory(){
   const inp=$("newCategoryInput");
+  if(!inp)return;
   const v=inp.value.trim();
   if(!v){setStatus("Введите название категории.");return;}
   const existing=allCategories().find(c=>c.toLowerCase()===v.toLowerCase());
@@ -333,51 +351,79 @@ async function addCategory(){
     setStatus("Не удалось сохранить категорию: "+e.message);
   }
 }
-const addCatBtn = $("addCategoryBtn");
-const newCatInp = $("newCategoryInput");
-if (addCatBtn) addCatBtn.onclick = addCategory;
-if (newCatInp) newCatInp.addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); addCategory(); }
+const addCatBtn=$("addCategoryBtn");
+const newCatInp=$("newCategoryInput");
+if(addCatBtn)addCatBtn.onclick=addCategory;
+if(newCatInp)newCatInp.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();addCategory();}
 });
+
+/* ---------- товары: слушатель ---------- */
+function startProductsListener(){
+  if(unsubscribe){unsubscribe();unsubscribe=null;}
+  $("listStatus").textContent="";
+  unsubscribe=onSnapshot(collection(db,"products"),snap=>{
+    productsCache=snap.docs.map(d=>normalize({id:d.id,...d.data()}));
+    migrateMissingStatus(snap);
+    renderList();
+    if($("formView")&&!$("formView").classList.contains("hidden")){
+      populateCategorySelect($("category").value);
+    }
+  },e=>{
+    const ls=$("listStatus");
+    if(ls)ls.textContent="Ошибка загрузки товаров: "+e.message;
+  });
+}
+
+/* ---------- заказы: слушатель ---------- */
+function startOrdersListener(){
+  if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
+  ordersUnsub=onSnapshot(collection(db,"orders"),snap=>{
+    ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+    ordersCache.sort((a,b)=>{
+      const ta=(a.createdAt&&typeof a.createdAt.toMillis==="function")?a.createdAt.toMillis():0;
+      const tb=(b.createdAt&&typeof b.createdAt.toMillis==="function")?b.createdAt.toMillis():0;
+      return tb-ta;
+    });
+    const badge=$("ordersBadge");
+    if(badge)badge.textContent=ordersCache.length;
+    renderOrders();
+  },e=>{
+    const box=$("ordersList");
+    if(box)box.innerHTML='<p class="empty">Не удалось загрузить заказы: '+safe(e.message)+'</p>';
+  });
+}
 
 /* ---------- авторизация ---------- */
 onAuthStateChanged(auth,async user=>{
-  dashboard.classList.add("hidden");dashboard.style.display="none";denied.classList.add("hidden");denied.style.display="none";
   if(unsubscribe){unsubscribe();unsubscribe=null;}
   if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
-  if(!user){login.style.display="";login.classList.remove("hidden");return;}
-  login.classList.add("hidden");
+  if(!user){showSection(login);return;}
   try{
     const adminSnap=await getDoc(doc(db,"admins",user.uid));
-    if(!adminSnap.exists()){denied.style.display="";denied.classList.remove("hidden");return;}
-    login.classList.add("hidden");
-    denied.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-    login.style.display = "none";
-    denied.style.display = "none";
-    dashboard.style.setProperty("display", "block", "important");
-    $("who").textContent=user.email||"";
+    if(!adminSnap.exists()){
+      const p=denied.querySelector("p");
+      if(p)p.textContent="Этот аккаунт не является администратором магазина.";
+      showSection(denied);
+      return;
+    }
+    showSection(dashboard);
+    const who=$("who");
+    if(who)who.textContent=user.email||"";
 
-    await loadSavedCategories();
-
-    $("listStatus").textContent="";
-    unsubscribe=onSnapshot(collection(db,"products"),snap=>{
-      productsCache=snap.docs.map(d=>normalize({id:d.id,...d.data()}));
-      migrateMissingStatus(snap);
-      renderList();
-      if(!$("formView").classList.contains("hidden")){
-        populateCategorySelect($("category").value);
-      }
-    },e=>{$("listStatus").textContent="Ошибка загрузки: "+e.message;});
-
-    startOrdersListener();
+    try{await loadSavedCategories();}catch(e){console.warn("Категории:",e);}
+    try{startProductsListener();}catch(e){console.warn("Товары:",e);}
+    try{startOrdersListener();}catch(e){console.warn("Заказы:",e);}
   }catch(e){
-    denied.style.display="";denied.classList.remove("hidden");
-    denied.querySelector("p").textContent="Не удалось проверить права администратора: "+e.message;
+    const p=denied.querySelector("p");
+    if(p)p.textContent="Не удалось проверить права администратора: "+e.message;
+    showSection(denied);
   }
 });
-$("logoutBtn").onclick=()=>signOut(auth);
-$("deniedLogout").onclick=()=>signOut(auth);
+const logoutBtn=$("logoutBtn");
+const deniedLogout=$("deniedLogout");
+if(logoutBtn)logoutBtn.onclick=()=>signOut(auth);
+if(deniedLogout)deniedLogout.onclick=()=>signOut(auth);
 
 async function migrateMissingStatus(snap){
   for(const d of snap.docs){
@@ -394,6 +440,7 @@ async function migrateMissingStatus(snap){
 /* ---------- список товаров ---------- */
 function renderList(){
   const box=$("adminList");
+  if(!box)return;
   if(!productsCache.length){
     box.innerHTML='<p class="empty">Товаров пока нет. Нажмите «+ Добавить товар».</p>';
     return;
@@ -418,9 +465,93 @@ function renderList(){
   box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
 }
 
+/* ---------- заказы: отрисовка ---------- */
+function formatOrderDate(o){
+  try{
+    if(o.createdAt&&typeof o.createdAt.toDate==="function"){
+      return o.createdAt.toDate().toLocaleString("ru-RU");
+    }
+  }catch(_){}
+  return "";
+}
+function renderOrders(){
+  const box=$("ordersList");
+  if(!box)return;
+  const searchEl=$("ordersSearch");
+  const q=(searchEl?searchEl.value:"").trim().toLowerCase();
+  const list=q
+    ? ordersCache.filter(o=>String(o.orderNumber||"").toLowerCase().includes(q))
+    : ordersCache;
+  if(!list.length){
+    box.innerHTML='<p class="empty">'+(q?'Заказы не найдены.':'Заказов пока нет.')+'</p>';
+    return;
+  }
+  box.innerHTML=list.map(o=>{
+    const num=safe(o.orderNumber||"—");
+    const date=formatOrderDate(o);
+    const status=ORDER_STATUSES.includes(o.status)?o.status:(o.status||"Оплачен");
+    const items=Array.isArray(o.items)?o.items:[];
+    const itemsHtml=items.map(it=>{
+      const nm=safe(it.name||it.title||"Товар");
+      const sz=it.size?` (${safe(it.size)})`:"";
+      const qty=Number(it.qty||it.quantity||1)||1;
+      const price=Number(it.price)||0;
+      return `<div class="order-item"><span>${nm}${sz} × ${qty}</span><span>${money(price*qty)}</span></div>`;
+    }).join("");
+    const total=Number(o.total)||0;
+    return `<article class="order-card">
+      <div class="order-head">
+        <span class="order-number">${num}</span>
+        <span class="order-date">${safe(date)}</span>
+      </div>
+      <div class="order-meta">
+        <div><b>${safe(o.customerName||"Без имени")}</b></div>
+        ${o.customerPhone?`<div>${safe(o.customerPhone)}</div>`:""}
+        ${o.comment?`<div class="order-comment">${safe(o.comment)}</div>`:""}
+      </div>
+      <div class="order-status">
+        <label>Статус</label>
+        <select data-order-status="${safe(o.id)}">
+          ${ORDER_STATUSES.map(s=>`<option value="${safe(s)}"${s===status?" selected":""}>${safe(s)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="order-items">${itemsHtml||'<span style="color:var(--muted)">Нет позиций</span>'}</div>
+      <div class="order-total">Итого: <b>${money(total)}</b></div>
+    </article>`;
+  }).join("");
+  box.querySelectorAll("[data-order-status]").forEach(sel=>{
+    sel.onchange=async()=>{
+      const id=sel.dataset.orderStatus;
+      const val=sel.value;
+      try{await updateDoc(doc(db,"orders",id),{status:val});}
+      catch(e){alert("Не удалось изменить статус: "+e.message);}
+    };
+  });
+}
+const ordersSearchEl=$("ordersSearch");
+if(ordersSearchEl)ordersSearchEl.addEventListener("input",renderOrders);
+
+/* ---------- вкладки ---------- */
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.onclick=()=>{
+    const tab=btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+    const productsTab=$("productsTab"),ordersTab=$("ordersTab");
+    if(tab==="orders"){
+      if(productsTab)productsTab.classList.add("hidden");
+      if(ordersTab)ordersTab.classList.remove("hidden");
+      renderOrders();
+    }else{
+      if(ordersTab)ordersTab.classList.add("hidden");
+      if(productsTab)productsTab.classList.remove("hidden");
+    }
+  };
+});
+
 /* ---------- фото (только строки URL, без облачного хранилища) ---------- */
 function renderPhotos(){
   const grid=$("photoGrid");
+  if(!grid)return;
   if(!formImages.length){
     grid.innerHTML='<div class="photo-empty">Фото не добавлены</div>';
     return;
@@ -492,11 +623,13 @@ async function handleFiles(fileList){
   setStatus("");
   renderPhotos();
 }
-$("photoFiles").onchange=async e=>{await handleFiles(e.target.files);e.target.value="";};
+const photoFilesEl=$("photoFiles");
+if(photoFilesEl)photoFilesEl.onchange=async e=>{await handleFiles(e.target.files);e.target.value="";};
 
 /* ---------- размеры ---------- */
 function renderSizes(){
   const box=$("sizeChips");
+  if(!box)return;
   let html=STANDARD_SIZES.map(s=>`<button type="button" class="chip ${formSizes.includes(s)?"active":""}" data-size="${safe(s)}">${safe(s)}</button>`).join("");
   const custom=formSizes.filter(s=>!STANDARD_SIZES.includes(s));
   html+=custom.map(s=>`<button type="button" class="chip active" data-size="${safe(s)}">${safe(s)} ✕</button>`).join("");
@@ -508,7 +641,8 @@ function toggleSize(s){
   else formSizes.push(s);
   renderSizes();
 }
-$("addSizeBtn").onclick=()=>{
+const addSizeBtnEl=$("addSizeBtn");
+if(addSizeBtnEl)addSizeBtnEl.onclick=()=>{
   const inp=$("sizeCustom"),v=inp.value.trim();
   if(!v)return;
   if(!formSizes.includes(v))formSizes.push(v);
@@ -518,6 +652,7 @@ $("addSizeBtn").onclick=()=>{
 /* ---------- характеристики ---------- */
 function renderSpecs(){
   const box=$("specsList");
+  if(!box)return;
   if(!formSpecs.length){box.innerHTML='<div class="spec-empty">Характеристик пока нет</div>';return;}
   box.innerHTML=formSpecs.map((s,i)=>`
     <div class="spec-row">
@@ -529,7 +664,8 @@ function renderSpecs(){
   box.querySelectorAll("[data-spec-value]").forEach(inp=>inp.oninput=()=>{formSpecs[+inp.dataset.specValue].value=inp.value;});
   box.querySelectorAll("[data-spec-rm]").forEach(b=>b.onclick=()=>{formSpecs.splice(+b.dataset.specRm,1);renderSpecs();});
 }
-$("addSpecBtn").onclick=()=>{formSpecs.push({name:"",value:""});renderSpecs();};
+const addSpecBtnEl=$("addSpecBtn");
+if(addSpecBtnEl)addSpecBtnEl.onclick=()=>{formSpecs.push({name:"",value:""});renderSpecs();};
 
 /* ---------- формы ---------- */
 function showForm(){$("listView").classList.add("hidden");$("formView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
@@ -538,9 +674,12 @@ function clearFormState(){
   formImages=[];formSizes=[];formSpecs=[];editingId=null;
 }
 function cancelForm(){clearFormState();setStatus("");showList();}
-$("backBtn").onclick=cancelForm;
-$("cancelEdit").onclick=cancelForm;
-$("addBtn").onclick=()=>{
+const backBtnEl=$("backBtn");
+const cancelEditEl=$("cancelEdit");
+if(backBtnEl)backBtnEl.onclick=cancelForm;
+if(cancelEditEl)cancelEditEl.onclick=cancelForm;
+const addBtnEl=$("addBtn");
+if(addBtnEl)addBtnEl.onclick=()=>{
   clearFormState();
   $("formTitle").textContent="Добавить товар";
   $("saveBtn").textContent="Сохранить товар";
@@ -582,7 +721,8 @@ function openEdit(id){
 }
 
 /* ---------- сохранение ---------- */
-$("saveBtn").onclick=async()=>{
+const saveBtnEl=$("saveBtn");
+if(saveBtnEl)saveBtnEl.onclick=async()=>{
   const name=$("name").value.trim();
   const priceRaw=$("price").value;
   const price=Number(priceRaw);
@@ -651,5 +791,4 @@ async function removeProduct(id){
     alert("Не удалось удалить товар: "+e.message);
   }
 }
-
-/* ---------- в
+</script></body></html>
