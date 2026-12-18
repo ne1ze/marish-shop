@@ -23,14 +23,12 @@ textarea:focus,input:focus,select:focus{outline:2px solid #c9ad96;outline-offset
 button:disabled{opacity:.55;cursor:wait}
 .hidden{display:none!important}
 
-/* вкладки */
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tab{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:10px 18px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .tab.active{background:var(--ink);color:#fff}
 .tab-badge{display:inline-grid;place-items:center;background:var(--accent);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:10px;line-height:1}
 .tab.active .tab-badge{background:#fff;color:var(--ink)}
 
-/* список товаров */
 .admin-list{display:flex;flex-direction:column;gap:10px}
 .admin-item{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
 .admin-item .thumb{width:64px;height:64px;flex:0 0 64px;border-radius:10px;overflow:hidden;background:#eee;display:grid;place-items:center;color:#998;font-size:10px}
@@ -45,7 +43,6 @@ button:disabled{opacity:.55;cursor:wait}
 .admin-item .row-actions button{padding:9px 13px;font-size:11px}
 .empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:13px}
 
-/* форма */
 .form-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .form-head h2{margin:0}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:10px}
@@ -70,8 +67,10 @@ button:disabled{opacity:.55;cursor:wait}
 .new-cat-row input{flex:1;min-width:120px}
 .new-cat-row button{flex:0 0 auto;white-space:nowrap;padding:10px 14px}
 
-/* заказы */
 .orders-search{margin-bottom:14px}
+.orders-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.status-chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:11px;cursor:pointer;min-height:34px}
+.status-chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
 .order-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;margin-bottom:10px}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .order-number{font-family:Georgia;font-size:22px;letter-spacing:.05em;font-weight:400}
@@ -80,7 +79,8 @@ button:disabled{opacity:.55;cursor:wait}
 .order-comment{color:var(--muted);font-size:12px;margin-top:4px;white-space:pre-line}
 .order-status{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
 .order-status label{margin:0;font-size:12px;color:var(--muted)}
-.order-status select{max-width:220px;width:auto;min-width:140px}
+.order-status select{max-width:240px;width:auto;min-width:160px}
+.order-save-msg{font-size:11px;color:#277b50;min-height:14px;margin-bottom:4px}
 .order-items{font-size:13px;line-height:1.6;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .order-item{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px}
 .order-total{font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);text-align:right}
@@ -203,6 +203,7 @@ button:disabled{opacity:.55;cursor:wait}
     <div class="orders-search">
       <input id="ordersSearch" placeholder="Поиск по номеру заказа (например, 098-251)">
     </div>
+    <div class="orders-filter" id="ordersFilter"></div>
     <div id="ordersList"><p class="empty">Загружаем заказы…</p></div>
   </div>
 </section>
@@ -228,7 +229,7 @@ const $=id=>document.getElementById(id);
 
 const CATEGORIES=["Платья","Костюмы","Верхняя одежда","Блузы и рубашки","Юбки и брюки","Аксессуары","Другое"];
 const STANDARD_SIZES=["XS","S","M","L","XL","One Size"];
-const ORDER_STATUSES=["Оплачен","В сборке","Отправлен","Выполнен","Отменён"];
+const ORDER_STATUSES=["Ожидает оплаты","Оплачен","Собирается","В пути","Задерживается","Приехал","Выдан","Отменён"];
 const MAX_W_1=800, Q_1=0.65;
 const MAX_W_2=600, Q_2=0.5;
 const DATA_URL_SOFT_LIMIT=180000;
@@ -236,6 +237,7 @@ const TOTAL_CHARS_LIMIT=850*1024;
 
 let editingId=null, productsCache=[], unsubscribe=null;
 let ordersCache=[], ordersUnsub=null;
+let currentStatusFilter="Все";
 let savedCategories=[];
 let formImages=[];
 let formSizes=[];
@@ -249,7 +251,6 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
 const setStatus=m=>{const el=$("statusAdmin");if(el)el.textContent=m;};
 
-/* ---------- показ секций ---------- */
 function showSection(el){
   [login,denied,dashboard].forEach(sec=>{
     if(!sec)return;
@@ -285,7 +286,6 @@ function normalize(p){
     color:p.color||"",fabric:p.fabric||"",description:p.description||""};
 }
 
-/* ---------- категории ---------- */
 function allCategories(){
   const result=[];const seen=new Set();
   const add=c=>{
@@ -358,7 +358,6 @@ if(newCatInp)newCatInp.addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();addCategory();}
 });
 
-/* ---------- товары: слушатель ---------- */
 function startProductsListener(){
   if(unsubscribe){unsubscribe();unsubscribe=null;}
   $("listStatus").textContent="";
@@ -375,9 +374,9 @@ function startProductsListener(){
   });
 }
 
-/* ---------- заказы: слушатель ---------- */
 function startOrdersListener(){
   if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
+  renderStatusFilter();
   ordersUnsub=onSnapshot(collection(db,"orders"),snap=>{
     ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
     ordersCache.sort((a,b)=>{
@@ -394,7 +393,6 @@ function startOrdersListener(){
   });
 }
 
-/* ---------- авторизация ---------- */
 onAuthStateChanged(auth,async user=>{
   if(unsubscribe){unsubscribe();unsubscribe=null;}
   if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
@@ -437,7 +435,6 @@ async function migrateMissingStatus(snap){
   }
 }
 
-/* ---------- список товаров ---------- */
 function renderList(){
   const box=$("adminList");
   if(!box)return;
@@ -465,7 +462,22 @@ function renderList(){
   box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
 }
 
-/* ---------- заказы: отрисовка ---------- */
+function renderStatusFilter(){
+  const box=$("ordersFilter");
+  if(!box)return;
+  const items=["Все",...ORDER_STATUSES];
+  box.innerHTML=items.map(s=>
+    '<button type="button" class="status-chip'+(s===currentStatusFilter?" active":"")+'" data-status="'+safe(s)+'">'+safe(s)+'</button>'
+  ).join("");
+  box.querySelectorAll("[data-status]").forEach(b=>{
+    b.onclick=()=>{
+      currentStatusFilter=b.dataset.status;
+      renderStatusFilter();
+      renderOrders();
+    };
+  });
+}
+
 function formatOrderDate(o){
   try{
     if(o.createdAt&&typeof o.createdAt.toDate==="function"){
@@ -474,22 +486,27 @@ function formatOrderDate(o){
   }catch(_){}
   return "";
 }
+
 function renderOrders(){
   const box=$("ordersList");
   if(!box)return;
   const searchEl=$("ordersSearch");
   const q=(searchEl?searchEl.value:"").trim().toLowerCase();
-  const list=q
-    ? ordersCache.filter(o=>String(o.orderNumber||"").toLowerCase().includes(q))
-    : ordersCache;
+  let list=ordersCache.slice();
+  if(currentStatusFilter!=="Все"){
+    list=list.filter(o=>(o.status||"Ожидает оплаты")===currentStatusFilter);
+  }
+  if(q){
+    list=list.filter(o=>String(o.orderNumber||"").toLowerCase().includes(q));
+  }
   if(!list.length){
-    box.innerHTML='<p class="empty">'+(q?'Заказы не найдены.':'Заказов пока нет.')+'</p>';
+    box.innerHTML='<p class="empty">'+(q||currentStatusFilter!=="Все"?'Заказы не найдены.':'Заказов пока нет.')+'</p>';
     return;
   }
   box.innerHTML=list.map(o=>{
     const num=safe(o.orderNumber||"—");
     const date=formatOrderDate(o);
-    const status=ORDER_STATUSES.includes(o.status)?o.status:(o.status||"Оплачен");
+    const status=ORDER_STATUSES.includes(o.status)?o.status:(o.status||"Ожидает оплаты");
     const items=Array.isArray(o.items)?o.items:[];
     const itemsHtml=items.map(it=>{
       const nm=safe(it.name||it.title||"Товар");
@@ -499,7 +516,7 @@ function renderOrders(){
       return `<div class="order-item"><span>${nm}${sz} × ${qty}</span><span>${money(price*qty)}</span></div>`;
     }).join("");
     const total=Number(o.total)||0;
-    return `<article class="order-card">
+    return `<article class="order-card" data-order-card="${safe(o.id)}">
       <div class="order-head">
         <span class="order-number">${num}</span>
         <span class="order-date">${safe(date)}</span>
@@ -515,6 +532,7 @@ function renderOrders(){
           ${ORDER_STATUSES.map(s=>`<option value="${safe(s)}"${s===status?" selected":""}>${safe(s)}</option>`).join("")}
         </select>
       </div>
+      <div class="order-save-msg" data-order-msg="${safe(o.id)}"></div>
       <div class="order-items">${itemsHtml||'<span style="color:var(--muted)">Нет позиций</span>'}</div>
       <div class="order-total">Итого: <b>${money(total)}</b></div>
     </article>`;
@@ -523,15 +541,23 @@ function renderOrders(){
     sel.onchange=async()=>{
       const id=sel.dataset.orderStatus;
       const val=sel.value;
-      try{await updateDoc(doc(db,"orders",id),{status:val});}
-      catch(e){alert("Не удалось изменить статус: "+e.message);}
+      const msgEl=box.querySelector('[data-order-msg="'+id+'"]');
+      try{
+        await updateDoc(doc(db,"orders",id),{status:val,updatedAt:serverTimestamp()});
+        if(msgEl){
+          msgEl.textContent="Статус сохранён: "+val;
+          setTimeout(()=>{if(msgEl)msgEl.textContent="";},2500);
+        }
+      }catch(e){
+        if(msgEl)msgEl.textContent="";
+        alert("Не удалось изменить статус: "+e.message);
+      }
     };
   });
 }
 const ordersSearchEl=$("ordersSearch");
 if(ordersSearchEl)ordersSearchEl.addEventListener("input",renderOrders);
 
-/* ---------- вкладки ---------- */
 document.querySelectorAll(".tab").forEach(btn=>{
   btn.onclick=()=>{
     const tab=btn.dataset.tab;
@@ -548,7 +574,6 @@ document.querySelectorAll(".tab").forEach(btn=>{
   };
 });
 
-/* ---------- фото (только строки URL, без облачного хранилища) ---------- */
 function renderPhotos(){
   const grid=$("photoGrid");
   if(!grid)return;
@@ -556,12 +581,12 @@ function renderPhotos(){
     grid.innerHTML='<div class="photo-empty">Фото не добавлены</div>';
     return;
   }
-    grid.innerHTML=formImages.map((img,i)=>`
+  grid.innerHTML=formImages.map((img,i)=>`
     <div class="photo-cell ${i===0?"main":""}">
       <img src="${safe(img.url)}" alt="">
       ${i===0?'<span class="main-badge">Главное</span>':""}
       <div class="photo-actions">
-         ${i>0?'<button type="button" class="mini" data-main="' + img.id + '">Сделать главным</button>':""}
+        ${i>0?'<button type="button" class="mini" data-main="'+img.id+'">Сделать главным</button>':""}
         <button type="button" class="mini danger" data-rm="${img.id}">Удалить</button>
       </div>
     </div>`).join("");
@@ -626,7 +651,6 @@ async function handleFiles(fileList){
 const photoFilesEl=$("photoFiles");
 if(photoFilesEl)photoFilesEl.onchange=async e=>{await handleFiles(e.target.files);e.target.value="";};
 
-/* ---------- размеры ---------- */
 function renderSizes(){
   const box=$("sizeChips");
   if(!box)return;
@@ -649,7 +673,6 @@ if(addSizeBtnEl)addSizeBtnEl.onclick=()=>{
   inp.value="";renderSizes();
 };
 
-/* ---------- характеристики ---------- */
 function renderSpecs(){
   const box=$("specsList");
   if(!box)return;
@@ -667,7 +690,6 @@ function renderSpecs(){
 const addSpecBtnEl=$("addSpecBtn");
 if(addSpecBtnEl)addSpecBtnEl.onclick=()=>{formSpecs.push({name:"",value:""});renderSpecs();};
 
-/* ---------- формы ---------- */
 function showForm(){$("listView").classList.add("hidden");$("formView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
 function showList(){$("formView").classList.add("hidden");$("listView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
 function clearFormState(){
@@ -720,7 +742,6 @@ function openEdit(id){
   showForm();
 }
 
-/* ---------- сохранение ---------- */
 const saveBtnEl=$("saveBtn");
 if(saveBtnEl)saveBtnEl.onclick=async()=>{
   const name=$("name").value.trim();
@@ -780,7 +801,6 @@ if(saveBtnEl)saveBtnEl.onclick=async()=>{
   }
 };
 
-/* ---------- удаление товара ---------- */
 async function removeProduct(id){
   const p=productsCache.find(x=>x.id===id);
   if(!p)return;
