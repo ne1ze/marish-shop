@@ -338,7 +338,7 @@
       try{
         const adminSnap=await getDoc(doc(db,"admins",user.uid));
         const isAdmin=adminSnap.exists();
-        adminPanelLink.style.display=isAdmin?"block":"none";
+        adminPanelLink.href="/marish-shop/admin.html";adminPanelLink.style.display=isAdmin?"block":"none";
         document.getElementById("accountRoleText").textContent=isAdmin?"Владелец магазина":"Аккаунт покупателя";
       }catch(e){
         adminPanelLink.style.display="none";
