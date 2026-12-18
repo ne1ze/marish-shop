@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MARISH — женская одежда. Каталог новинок и заказ через WhatsApp.">
+  <meta name="description" content="MARISH — женская одежда. Каталог новинок и заказ на сайте.">
   <title>MARISH — женская одежда</title>
   <style>
     :root {
@@ -158,13 +158,17 @@
     .order-card h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; margin: 0 0 6px; }
     .order-card p { color: var(--muted); font-size: 12px; line-height: 1.6; }
     .order-num { font-family: var(--serif); font-size: 44px; letter-spacing: .08em; text-align: center; margin: 14px 0; color: var(--ink); }
+    .order-status-label { display: inline-block; background: #f4eee8; color: #8b654c; padding: 5px 12px; border-radius: 999px; font-size: 11px; letter-spacing: .06em; margin: 0 auto 14px; text-align: center; }
     .order-card label { display: block; font-size: 11px; color: var(--muted); margin: 12px 0 6px; }
     .order-card input, .order-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; color: var(--ink); font-size: 14px; font-family: inherit; }
     .order-card textarea { resize: vertical; min-height: 70px; }
+    .order-items-list { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 12px; font-size: 13px; }
+    .order-items-list .item { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .order-total { margin-top: 10px; font-weight: bold; text-align: right; font-size: 15px; }
     .order-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
     .order-btns button, .order-btns a { width: 100%; text-align: center; border-radius: 999px; padding: 14px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; min-height: 44px; }
     .order-btns .secondary { background: transparent; color: var(--ink); }
-    .order-btns .wa { background: #277b50; border-color: #277b50; }
+    .order-btns .pay { background: #277b50; border-color: #277b50; }
     .order-btns .copy { background: transparent; color: var(--ink); }
     .order-note { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
 
@@ -212,7 +216,7 @@
       <div>
         <div class="eyebrow">Новая коллекция</div>
         <h1>Одежда,<br>в которой<br>ты — это ты.</h1>
-        <p>Выбирай понравившиеся вещи в каталоге MARISH. Добавляй их в корзину и отправляй заказ напрямую в WhatsApp.</p>
+        <p>Выбирай понравившиеся вещи в каталоге MARISH. Добавляй их в корзину и оформляй заказ прямо на сайте.</p>
         <a class="primary" href="#catalog">Смотреть каталог</a>
       </div>
       <div class="hero-image">
@@ -242,14 +246,14 @@
       <div class="about-inner">
         <div class="eyebrow">MARISH · Тпиг</div>
         <h2>Выбирай удобно</h2>
-        <p>Смотри модели, сравнивай цены и собирай заказ в одном месте. После отправки заявки мы свяжемся с тобой, подтвердим наличие и договоримся о передаче заказа.</p>
+        <p>Смотри модели, сравнивай цены и собирай заказ в одном месте. После оформления заказа мы свяжемся с тобой, подтвердим наличие и договоримся о передаче.</p>
       </div>
     </section>
   </main>
 
   <footer id="contacts">
     <div class="footer-inner">
-      <div><a class="brand" href="#">MARISH</a><p>Женская одежда · Тпиг<br>Заказы и вопросы — через WhatsApp</p></div>
+      <div><a class="brand" href="#">MARISH</a><p>Женская одежда · Тпиг<br>Заказы оформляются на сайте</p></div>
       <a class="footer-link" href="#catalog">Вернуться к каталогу ↑</a>
     </div>
   </footer>
@@ -260,7 +264,7 @@
     <div class="cart-items" id="cartItems"><div class="empty">Корзина пока пуста</div></div>
     <div class="cart-total"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
     <button class="checkout" id="checkout" disabled>Оформить заказ</button>
-    <div class="hint">Перед отправкой мама подтвердит наличие выбранных товаров и согласует получение заказа.</div>
+    <div class="hint">После оформления заказа он появится в личном кабинете со статусом «Ожидает оплаты».</div>
   </aside>
 
   <div class="profile-modal" id="profileModal">
@@ -270,7 +274,7 @@
         <button class="close" id="closeProfile" aria-label="Закрыть">×</button>
       </div>
       <section id="accountSignedOut">
-        <p>Войди в аккаунт или создай новый, чтобы сохранять данные профиля.</p>
+        <p>Войди в аккаунт или создай новый, чтобы сохранять данные профиля и видеть свои заказы.</p>
         <label for="accountEmail">Электронная почта</label>
         <input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com">
         <label for="accountPassword">Пароль</label>
@@ -288,7 +292,7 @@
           <button class="secondary" id="accountLogout">Выйти из аккаунта</button>
           <button id="accountClose">Закрыть</button>
         </div>
-        <div class="my-orders" id="myOrders">
+        <div class="my-orders">
           <h4>Мои заказы</h4>
           <div id="myOrdersList"><div class="my-order-empty">Заказов пока нет</div></div>
         </div>
@@ -319,18 +323,20 @@
   <div class="order-modal" id="orderModal" aria-hidden="true">
     <div class="order-card">
       <h3>Заказ оформлен</h3>
-      <p>Сохраните номер заказа. Оплата и отправка — ниже.</p>
+      <p>Сохраните номер заказа — он понадобится для связи.</p>
       <div class="order-num" id="orderNum">—</div>
+      <div style="text-align:center"><span class="order-status-label" id="orderStatus">Ожидает оплаты</span></div>
+      <div class="order-items-list" id="orderItemsList"></div>
+      <div class="order-total" id="orderTotal"></div>
       <label for="orderName">Имя</label>
       <input id="orderName" placeholder="Как к вам обращаться">
-      <label for="orderPhone">Телефон или WhatsApp</label>
+      <label for="orderPhone">Телефон или удобный контакт</label>
       <input id="orderPhone" placeholder="+7 ...">
       <label for="orderComment">Комментарий (необязательно)</label>
-      <textarea id="orderComment" placeholder="Адрес, пожелания..."></textarea>
+      <textarea id="orderComment" placeholder="Пожелания, адрес..."></textarea>
       <div class="order-btns">
         <button type="button" class="copy" id="copyOrderNum">Скопировать номер</button>
-        <a id="payOrderLink" class="wa" style="display:none" href="#" target="_blank" rel="noopener">Оплатить онлайн</a>
-        <a id="waOrderLink" class="wa" href="#" target="_blank" rel="noopener">Отправить заказ в WhatsApp</a>
+        <a id="payOrderLink" class="pay" style="display:none" href="#" target="_blank" rel="noopener">Перейти к оплате</a>
         <button type="button" class="secondary" id="orderClose">Закрыть</button>
       </div>
       <div class="order-note" id="orderNote"></div>
@@ -339,8 +345,7 @@
 
   <script type="module">
     /* ---------- НАСТРОЙКИ ---------- */
-    const WHATSAPP_NUMBER = "ВСТАВЬТЕ_НОМЕР_МАМЫ"; // формат: 7XXXXXXXXXX
-    const PAYMENT_URL = ""; // например, https://yoomoney.ru/... или ссылка на оплату ЮKassa / Robokassa / Т-Касса. Если пусто — показываем инструкцию "переводом/СБП".
+    const PAYMENT_URL = ""; // необязательно: ссылка на страницу оплаты (ЮKassa / Robokassa / Т-Касса). Если пусто — показывается только номер заказа.
 
     const firebaseConfig = {
   apiKey: "AIzaSyAVdppiqotja_aHSCRRq_YSJiipqDmVQk0",
@@ -352,7 +357,7 @@
   measurementId: "G-D577CMEMPH"
 };
     import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,serverTimestamp,query,where,addDoc,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,serverTimestamp,query,where,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
     let products=[],cart=[],activeCategory="Все";
@@ -454,10 +459,11 @@
           const st=o.status||"Ожидает оплаты";
           const cls=st==="Оплачен"||st==="Собирается"||st==="В пути"||st==="Приехал"||st==="Выдан"?"st-paid":(st==="Отменён"?"st-cancel":"");
           const total=Number(o.total)||0;
+          const itemsCount=Array.isArray(o.items)?o.items.reduce((s,x)=>s+(Number(x.qty)||1),0):0;
           return '<div class="my-order">'+
             '<span class="my-order-num">'+esc(o.orderNumber||"—")+'</span>'+
             '<span class="my-order-status '+cls+'">'+esc(st)+'</span>'+
-            '<div class="my-order-info">'+(o.itemsCount?('Позиций: '+esc(o.itemsCount)):'')+'</div>'+
+            '<div class="my-order-info">'+(itemsCount?('Позиций: '+itemsCount):'')+'</div>'+
             '<div class="my-order-total">'+money(total)+'</div>'+
           '</div>';
         }).join("");
@@ -510,14 +516,13 @@
     });
     document.getElementById("filters").addEventListener("click",e=>{const btn=e.target.closest("button[data-category]");if(!btn)return;activeCategory=btn.dataset.category;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));renderProducts();});
 
-    /* ---------- НОМЕР ЗАКАЗА ---------- */
     function generateOrderNumber(){
       const a=String(Math.floor(Math.random()*1000)).padStart(3,"0");
       const b=String(Math.floor(Math.random()*1000)).padStart(3,"0");
       return a+"-"+b;
     }
 
-    /* ---------- ОФОРМЛЕНИЕ ЗАКАЗА ---------- */
+    let currentOrderDocId=null;
     async function processCheckout(){
       const items=cart.map(x=>{const p=products.find(p=>p.id===x.id);return p?{...p,qty:x.qty}:null;}).filter(Boolean);
       if(!items.length)return;
@@ -526,12 +531,12 @@
       const orderItems=items.map(p=>({name:p.name,size:p.size||null,qty:p.qty,price:Number(p.price)||0}));
       let customer={};
       try{customer=JSON.parse(localStorage.getItem("marishProfile")||"{}");}catch(_){}
+      let ref;
       try{
-        await addDoc(collection(db,"orders"),{
+        ref=await addDoc(collection(db,"orders"),{
           orderNumber,
           status:"Ожидает оплаты",
           items:orderItems,
-          itemsCount:items.reduce((s,p)=>s+p.qty,0),
           total,
           customerName:customer.name||"",
           customerPhone:customer.phone||"",
@@ -543,10 +548,17 @@
         alert("Не удалось сохранить заказ: "+e.message);
         return;
       }
-      /* очищаем корзину */
+      currentOrderDocId=ref.id;
       cart=[];renderCart();
-      /* открываем окно подтверждения */
+      /* Заполняем окно подтверждения */
       document.getElementById("orderNum").textContent=orderNumber;
+      document.getElementById("orderStatus").textContent="Ожидает оплаты";
+      const itemsList=document.getElementById("orderItemsList");
+      itemsList.innerHTML=orderItems.map(it=>{
+        const sz=it.size?" ("+esc(it.size)+")":"";
+        return '<div class="item"><span>'+esc(it.name)+sz+' × '+it.qty+'</span><span>'+money(it.price*it.qty)+'</span></div>';
+      }).join("");
+      document.getElementById("orderTotal").textContent="Итого: "+money(total);
       document.getElementById("orderName").value=customer.name||"";
       document.getElementById("orderPhone").value=customer.phone||"";
       document.getElementById("orderComment").value=customer.comment||"";
@@ -557,47 +569,30 @@
       }else{
         payLink.style.display="none";
       }
-      const waLink=document.getElementById("waOrderLink");
-      function buildWaText(){
-        const nm=document.getElementById("orderName").value.trim()||customer.name||"";
-        const ph=document.getElementById("orderPhone").value.trim()||customer.phone||"";
-        const cm=document.getElementById("orderComment").value.trim()||customer.comment||"";
-        const lines=items.map(p=>"• "+p.name+(p.size?(" ("+p.size+")"):"")+" — "+p.qty+" шт. × "+money(Number(p.price)||0));
-        let txt="Здравствуйте! Я оформил(а) заказ в MARISH.\n\n";
-        txt+="Номер заказа: "+orderNumber+"\n\n";
-        txt+=lines.join("\n")+"\n\n";
-        txt+="Итого: "+money(total)+"\n\n";
-        if(nm)txt+="Имя: "+nm+"\n";
-        if(ph)txt+="Телефон: "+ph+"\n";
-        if(cm)txt+="Комментарий: "+cm+"\n";
-        txt+="\nПодтвердите, пожалуйста, наличие и способ получения.";
-        return txt;
-      }
-      function refreshWaLink(){
-        waLink.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(buildWaText());
-      }
-      refreshWaLink();
-      ["orderName","orderPhone","orderComment"].forEach(id=>{
-        document.getElementById(id).addEventListener("input",()=>{
-          const nm=document.getElementById("orderName").value.trim();
-          const ph=document.getElementById("orderPhone").value.trim();
-          const cm=document.getElementById("orderComment").value.trim();
-          try{localStorage.setItem("marishProfile",JSON.stringify({name:nm,phone:ph,comment:cm}));}catch(_){}
-          refreshWaLink();
-        });
-      });
-      document.getElementById("orderNote").textContent=PAYMENT_URL?"После оплаты пришлите, пожалуйста, номер заказа в WhatsApp.":"Оплата — переводом или по СБП. Номер заказа: "+orderNumber+". Пришлите подтверждение в WhatsApp.";
+      document.getElementById("orderNote").textContent="Номер заказа: "+orderNumber+". Он сохранён в личном кабинете (если вы вошли). Статус обновляется там же.";
       const modal=document.getElementById("orderModal");
       modal.classList.add("open");
       modal.setAttribute("aria-hidden","false");
       document.body.style.overflow="hidden";
+      /* При изменении данных покупателя — сохраняем в заказ */
+      ["orderName","orderPhone","orderComment"].forEach(id=>{
+        const el=document.getElementById(id);
+        el.oninput=async ()=>{
+          const nm=document.getElementById("orderName").value.trim();
+          const ph=document.getElementById("orderPhone").value.trim();
+          const cm=document.getElementById("orderComment").value.trim();
+          try{localStorage.setItem("marishProfile",JSON.stringify({name:nm,phone:ph,comment:cm}));}catch(_){}
+          if(currentOrderDocId){
+            try{
+              const {updateDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+              await updateDoc(doc(db,"orders",currentOrderDocId),{customerName:nm,customerPhone:ph,comment:cm});
+            }catch(e){console.warn("Не удалось обновить заказ",e);}
+          }
+        };
+      });
     }
     document.getElementById("checkout").addEventListener("click",()=>{
       if(!cart.length)return;
-      if(!/^\d{10,15}$/.test(WHATSAPP_NUMBER)&&!PAYMENT_URL){
-        alert("Сначала укажите номер WhatsApp мамы (WHATSAPP_NUMBER) или ссылку PAYMENT_URL в начале файла index.html.");
-        return;
-      }
       processCheckout();
     });
     document.getElementById("orderClose").addEventListener("click",()=>{
