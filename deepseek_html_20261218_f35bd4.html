@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARISH — управление магазином</title>
+<style>
+:root{--bg:#f8f6f2;--paper:#fffefa;--ink:#292722;--muted:#817c72;--line:#e8e2d9;--accent:#9a765c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+.wrap{width:min(980px,calc(100% - 28px));margin:40px auto}.brand{text-align:center;font:34px Georgia;letter-spacing:.2em}.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.14em;margin:8px 0 28px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 12px 40px #2927220a}
+h1,h2{font-family:Georgia;font-weight:400}h1{font-size:30px;margin:0}h2{font-size:25px;margin:0 0 16px}
+p{color:var(--muted);line-height:1.55}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+button,.btn{border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;padding:12px 18px;cursor:pointer;font-size:12px}
+button.secondary{background:transparent;color:var(--ink)}button.danger{background:#9b4b3d;border-color:#9b4b3d}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px;font-family:inherit}
+label{display:block;font-size:12px;margin:12px 0 6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#dashboard{display:none}.formbox{border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{margin:0}
+#status,#statusAdmin,#listStatus{min-height:20px;color:#8b5c3d;font-size:13px;margin:10px 0;overflow-wrap:anywhere}
+textarea:focus,input:focus,select:focus{outline:2px solid #c9ad96;outline-offset:1px}
+button:disabled{opacity:.55;cursor:wait}
+.hidden{display:none!important}
+
+/* список товаров */
+.admin-list{display:flex;flex-direction:column;gap:10px}
+.admin-item{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.admin-item .thumb{width:64px;height:64px;flex:0 0 64px;border-radius:10px;overflow:hidden;background:#eee;display:grid;place-items:center;color:#998;font-size:10px}
+.admin-item .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.admin-item .info{flex:1;min-width:0}
+.admin-item .info strong{display:block;margin-bottom:4px;font-size:15px}
+.admin-item .meta{color:var(--muted);font-size:12px}
+.status-badge{display:inline-block;margin-top:6px;font-size:10px;padding:3px 8px;border-radius:999px;letter-spacing:.05em}
+.status-badge.st-pub{background:#e6f2ea;color:#277b50}
+.status-badge.st-hidden{background:#f3e6e2;color:#9b4b3d}
+.admin-item .row-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.admin-item .row-actions button{padding:9px 13px;font-size:11px}
+.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:13px}
+
+/* форма */
+.form-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.form-head h2{margin:0}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:10px}
+.photo-cell{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.photo-cell.main{border-color:var(--accent);box-shadow:0 0 0 2px #9a765c33}
+.photo-cell img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.photo-cell .main-badge{position:absolute;top:6px;left:6px;background:var(--accent);color:#fff;font-size:9px;padding:3px 6px;border-radius:999px;letter-spacing:.05em}
+.photo-cell .photo-actions{display:flex;gap:4px;padding:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 8px;font-size:10px;cursor:pointer}
+.mini.danger{color:#9b4b3d;border-color:#e3c9c1}
+.photo-empty{color:var(--muted);font-size:12px;padding:14px;border:1px dashed var(--line);border-radius:10px;text-align:center;margin-bottom:10px}
+.photo-controls{display:flex;flex-direction:column;gap:8px}
+.url-row{display:flex;gap:8px}
+.url-row input{flex:1}
+.size-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:8px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:11px;cursor:pointer}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.size-custom{display:flex;gap:8px}
+.size-custom input{flex:1}
+.spec-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.spec-empty{color:var(--muted);font-size:12px;padding:8px 0}
+.note{color:var(--muted);font-size:11px;margin:6px 0 0}
+
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{margin:20px auto}.panel{padding:17px}.brand{font-size:29px}
+  .admin-item{flex-wrap:wrap}.admin-item .row-actions{width:100%}.spec-row{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><main class="wrap"><div class="brand">MARISH</div><div class="sub">ПАНЕЛЬ УПРАВЛЕНИЯ МАГАЗИНОМ</div>
+
+<section class="panel hidden" id="login">
+<h1>Войдите через сайт</h1><p>Сначала откройте магазин, нажмите «Профиль» и войдите в мамин аккаунт. Затем вернитесь в админ-панель.</p><div class="actions"><a href="index.html" class="secondary" style="padding:12px 18px;border-radius:999px;text-decoration:none">Открыть магазин</a></div>
+<div id="status">Вход выполняется через профиль основного сайта.</div>
+</section>
+
+<section class="panel hidden" id="denied"><h1>Нет доступа</h1><p>Этот аккаунт не является администратором магазина.</p><div class="actions"><a href="index.html" class="secondary" style="padding:12px 18px;border-radius:999px;text-decoration:none">Вернуться в магазин</a><button id="deniedLogout" class="secondary">Выйти</button></div></section>
+
+<section class="panel hidden" id="dashboard">
+  <div class="top"><div><h1>Товары MARISH</h1><p id="who"></p></div><button class="secondary" id="logoutBtn">Выйти</button></div>
+
+  <!-- Список товаров -->
+  <div id="listView">
+    <div class="actions" style="margin-bottom:16px"><button id="addBtn">+ Добавить товар</button></div>
+    <div id="listStatus"></div>
+    <div class="admin-list" id="adminList"><p>Загружаем товары…</p></div>
+  </div>
+
+  <!-- Форма создания/редактирования -->
+  <div id="formView" class="hidden">
+    <div class="formbox">
+      <div class="form-head">
+        <h2 id="formTitle">Добавить товар</h2>
+        <button class="secondary" id="backBtn">← К списку</button>
+      </div>
+
+      <div class="grid">
+        <div><label for="name">Название товара *</label><input id="name" placeholder="Например, платье «Нежность»"></div>
+        <div><label for="category">Категория *</label>
+          <select id="category">
+            <option>Платья</option><option>Костюмы</option><option>Верхняя одежда</option>
+            <option>Блузы и рубашки</option><option>Юбки и брюки</option><option>Аксессуары</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div><label for="price">Цена, ₽ *</label><input id="price" type="number" min="0" step="1" placeholder="2500"></div>
+        <div><label for="oldPrice">Старая цена, ₽ (необязательно)</label><input id="oldPrice" type="number" min="0" step="1" placeholder="3200"></div>
+      </div>
+
+      <label>Фотографии</label>
+      <p class="note">Первое фото — главное. Файлы сжимаются в JPEG (до 800px, качество 0.65) и сохраняются прямо в карточке товара. Если фото слишком много — оставьте 5–6 снимков.</p>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="photo-controls">
+        <input id="photoFiles" type="file" accept="image/*" multiple>
+        <div class="url-row">
+          <input id="photoUrl" type="url" placeholder="https://... ссылка на фото">
+          <button class="secondary" id="addUrlBtn">Добавить URL</button>
+        </div>
+      </div>
+
+      <label for="description">Описание</label>
+      <textarea id="description" rows="3" placeholder="Материал, особенности, описание..."></textarea>
+
+      <label>Размеры</label>
+      <div class="size-chips" id="sizeChips"></div>
+      <div class="size-custom">
+        <input id="sizeCustom" placeholder="Свой размер">
+        <button class="secondary" id="addSizeBtn">Добавить</button>
+      </div>
+
+      <div class="grid">
+        <div><label for="color">Цвет</label><input id="color" placeholder="Например, бежевый"></div>
+        <div><label for="fabric">Состав ткани</label><input id="fabric" placeholder="Хлопок 100%"></div>
+      </div>
+
+      <label>Дополнительные характеристики</label>
+      <div id="specsList"></div>
+      <button class="secondary" id="addSpecBtn">+ Добавить характеристику</button>
+
+      <div style="margin-top:18px">
+        <label for="statusSel">Статус публикации</label>
+        <select id="statusSel">
+          <option value="published">Опубликован</option>
+          <option value="hidden">Скрыт</option>
+        </select>
+      </div>
+
+      <div class="actions" style="margin-top:18px">
+        <button id="saveBtn">Сохранить товар</button>
+        <button class="secondary" id="cancelEdit">Отмена</button>
+      </div>
+      <div id="statusAdmin"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAVdppiqotja_aHSCRRq_YSJiipqDmVQk0",
+  authDomain: "marish-1.firebaseapp.com",
+  projectId: "marish-1",
+  storageBucket: "marish-1.firebasestorage.app",
+  messagingSenderId: "471444167666",
+  appId: "1:471444167666:web:0c3b3ccc4d91ee9aea296b",
+  measurementId: "G-D577CMEMPH"
+};
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+const CATEGORIES=["Платья","Костюмы","Верхняя одежда","Блузы и рубашки","Юбки и брюки","Аксессуары","Другое"];
+const STANDARD_SIZES=["XS","S","M","L","XL","One Size"];
+const MAX_W_1=800, Q_1=0.65;           // первичное сжатие
+const MAX_W_2=600, Q_2=0.5;            // если строка длиннее порога
+const DATA_URL_SOFT_LIMIT=180000;      // символов
+const TOTAL_CHARS_LIMIT=850*1024;      // ~850 КБ, чтобы документ укладывался в 1 МБ Firestore
+
+let editingId=null, productsCache=[], unsubscribe=null;
+let formImages=[];     // {id, url, isPending}
+let formSizes=[];      // ["S","M"]
+let formSpecs=[];      // [{name,value}]
+const migrated=new Set();
+
+const login=$("login"),dashboard=$("dashboard"),denied=$("denied");
+
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const setStatus=m=>{$("statusAdmin").textContent=m;};
+
+function normalize(p){
+  const images=Array.isArray(p.images)&&p.images.length
+    ? p.images.map(x=>typeof x==="string"?{url:x,path:null}:{url:x.url||"",path:x.path||null})
+    : (p.imageUrl?[{url:p.imageUrl,path:null}]:[]);
+  let sizes=[];
+  if(Array.isArray(p.sizes))sizes=p.sizes.filter(Boolean).map(String);
+  else if(p.sizes)sizes=String(p.sizes).split(",").map(s=>s.trim()).filter(Boolean);
+  return {...p,images,price:Number(p.price)||0,
+    oldPrice:p.oldPrice!=null&&p.oldPrice!==""?Number(p.oldPrice):null,
+    sizes,specs:Array.isArray(p.specs)?p.specs.filter(s=>s&&(s.name||s.value)):[],
+    status:p.status==="hidden"?"hidden":"published",
+    color:p.color||"",fabric:p.fabric||"",description:p.description||""};
+}
+
+/* ---------- авторизация ---------- */
+onAuthStateChanged(auth,async user=>{
+  dashboard.classList.add("hidden");denied.classList.add("hidden");
+  if(unsubscribe){unsubscribe();unsubscribe=null;}
+  if(!user){login.style.display="";login.classList.remove("hidden");return;}
+  login.classList.add("hidden");
+  try{
+    const adminSnap=await getDoc(doc(db,"admins",user.uid));
+    if(!adminSnap.exists()){denied.classList.remove("hidden");return;}
+    login.classList.add("hidden");
+    denied.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    login.style.display = "none";
+    denied.style.display = "none";
+    dashboard.style.setProperty("display", "block", "important");
+    $("who").textContent=user.email||"";
+
+    $("listStatus").textContent="";
+    unsubscribe=onSnapshot(collection(db,"products"),snap=>{
+      productsCache=snap.docs.map(d=>normalize({id:d.id,...d.data()}));
+      migrateMissingStatus(snap);
+      renderList();
+    },e=>{$("listStatus").textContent="Ошибка загрузки: "+e.message;});
+  }catch(e){
+    denied.classList.remove("hidden");
+    denied.querySelector("p").textContent="Не удалось проверить права администратора: "+e.message;
+  }
+});
+$("logoutBtn").onclick=()=>signOut(auth);
+$("deniedLogout").onclick=()=>signOut(auth);
+
+/* Одноразовая миграция: старым товарам без поля status ставим published,
+   чтобы витрина (запрос status == published) их показывала. */
+async function migrateMissingStatus(snap){
+  for(const d of snap.docs){
+    if(migrated.has(d.id))continue;
+    const data=d.data();
+    if(data.status===undefined){
+      migrated.add(d.id);
+      try{await updateDoc(doc(db,"products",d.id),{status:"published"});}
+      catch(e){console.warn("Не удалось проставить статус",d.id,e);}
+    }
+  }
+}
+
+/* ---------- список ---------- */
+function renderList(){
+  const box=$("adminList");
+  if(!productsCache.length){
+    box.innerHTML='<p class="empty">Товаров пока нет. Нажмите «+ Добавить товар».</p>';
+    return;
+  }
+  box.innerHTML=productsCache.map(p=>{
+    const mainImg=p.images[0]?.url||"";
+    const isHidden=p.status==="hidden";
+    return `<article class="admin-item">
+      <div class="thumb">${mainImg?`<img src="${safe(mainImg)}" alt="">`:"Нет фото"}</div>
+      <div class="info">
+        <strong>${safe(p.name)}</strong>
+        <div class="meta">${Number(p.price)||0} ₽ · ${safe(p.category)}</div>
+        <span class="status-badge ${isHidden?"st-hidden":"st-pub"}">${isHidden?"Скрыт":"Опубликован"}</span>
+      </div>
+      <div class="row-actions">
+        <button class="secondary" data-edit="${p.id}">Редактировать</button>
+        <button class="danger" data-delete="${p.id}">Удалить</button>
+      </div>
+    </article>`;
+  }).join("");
+  box.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+  box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
+}
+
+/* ---------- фото ---------- */
+function renderPhotos(){
+  const grid=$("photoGrid");
+  if(!formImages.length){
+    grid.innerHTML='<div class="photo-empty">Фото не добавлены</div>';
+    return;
+  }
+  grid.innerHTML=formImages.map((img,i)=>`
+    <div class="photo-cell ${i===0?"main":""}">
+      <img src="${safe(img.url)}" alt="">
+      ${i===0?'<span class="main-badge">Главное</span>':""}
+      <div class="photo-actions">
+        ${i>0?`<button type="button" class="mini" data-main="${img.id}">Сделать главным</button>`:""}
+        <button type="button" class="mini danger" data-rm="${img.id}">Удалить</button>
+      </div>
+    </div>`).join("");
+  grid.querySelectorAll("[data-main]").forEach(b=>b.onclick=()=>setMainPhoto(b.dataset.main));
+  grid.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removePhoto(b.dataset.rm));
+}
+function removePhoto(id){
+  const idx=formImages.findIndex(x=>x.id===id);
+  if(idx<0)return;
+  formImages.splice(idx,1);
+  renderPhotos();
+}
+function setMainPhoto(id){
+  const idx=formImages.findIndex(x=>x.id===id);
+  if(idx<=0)return;
+  const [img]=formImages.splice(idx,1);
+  formImages.unshift(img);
+  renderPhotos();
+}
+
+/* Сжимаем картинку через canvas в JPEG Data URL */
+function drawToDataUrl(img,maxW,quality){
+  let w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)throw new Error("Некорректное изображение");
+  if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+  const canvas=document.createElement("canvas");
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  return canvas.toDataURL("image/jpeg",quality);
+}
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      try{
+        let dataUrl=drawToDataUrl(img,MAX_W_1,Q_1);
+        if(dataUrl.length>DATA_URL_SOFT_LIMIT){
+          dataUrl=drawToDataUrl(img,MAX_W_2,Q_2);
+        }
+        resolve(dataUrl);
+      }catch(e){reject(e);}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Не удалось загрузить изображение"));};
+    img.src=url;
+  });
+}
+async function handleFiles(fileList){
+  const files=Array.from(fileList).filter(f=>f.type.startsWith("image/"));
+  if(!files.length)return;
+  setStatus("Сжимаем фотографии…");
+  for(const file of files){
+    try{
+      const dataUrl=await fileToDataUrl(file);
+      formImages.push({id:uid(),url:dataUrl,isPending:true});
+    }catch(e){setStatus("Ошибка фото: "+e.message);}
+  }
+  setStatus("");
+  renderPhotos();
+}
+$("photoFiles").onchange=async e=>{await handleFiles(e.target.files);e.target.value="";};
+$("addUrlBtn").onclick=()=>{
+  const inp=$("photoUrl"),url=inp.value.trim();
+  if(!url)return;
+  if(!/^https?:\/\//i.test(url)){setStatus("URL должен начинаться с http:// или https://");return;}
+  formImages.push({id:uid(),url,isPending:false});
+  inp.value="";setStatus("");renderPhotos();
+};
+
+/* ---------- размеры ---------- */
+function renderSizes(){
+  const box=$("sizeChips");
+  let html=STANDARD_SIZES.map(s=>`<button type="button" class="chip ${formSizes.includes(s)?"active":""}" data-size="${safe(s)}">${safe(s)}</button>`).join("");
+  const custom=formSizes.filter(s=>!STANDARD_SIZES.includes(s));
+  html+=custom.map(s=>`<button type="button" class="chip active" data-size="${safe(s)}">${safe(s)} ✕</button>`).join("");
+  box.innerHTML=html;
+  box.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>toggleSize(b.dataset.size));
+}
+function toggleSize(s){
+  if(formSizes.includes(s))formSizes=formSizes.filter(x=>x!==s);
+  else formSizes.push(s);
+  renderSizes();
+}
+$("addSizeBtn").onclick=()=>{
+  const inp=$("sizeCustom"),v=inp.value.trim();
+  if(!v)return;
+  if(!formSizes.includes(v))formSizes.push(v);
+  inp.value="";renderSizes();
+};
+
+/* ---------- характеристики ---------- */
+function renderSpecs(){
+  const box=$("specsList");
+  if(!formSpecs.length){box.innerHTML='<div class="spec-empty">Характеристик пока нет</div>';return;}
+  box.innerHTML=formSpecs.map((s,i)=>`
+    <div class="spec-row">
+      <input placeholder="Название" value="${safe(s.name)}" data-spec-name="${i}">
+      <input placeholder="Значение" value="${safe(s.value)}" data-spec-value="${i}">
+      <button type="button" class="mini danger" data-spec-rm="${i}">✕</button>
+    </div>`).join("");
+  box.querySelectorAll("[data-spec-name]").forEach(inp=>inp.oninput=()=>{formSpecs[+inp.dataset.specName].name=inp.value;});
+  box.querySelectorAll("[data-spec-value]").forEach(inp=>inp.oninput=()=>{formSpecs[+inp.dataset.specValue].value=inp.value;});
+  box.querySelectorAll("[data-spec-rm]").forEach(b=>b.onclick=()=>{formSpecs.splice(+b.dataset.specRm,1);renderSpecs();});
+}
+$("addSpecBtn").onclick=()=>{formSpecs.push({name:"",value:""});renderSpecs();};
+
+/* ---------- формы ---------- */
+function showForm(){$("listView").classList.add("hidden");$("formView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+function showList(){$("formView").classList.add("hidden");$("listView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+function clearFormState(){
+  formImages=[];formSizes=[];formSpecs=[];editingId=null;
+}
+function cancelForm(){clearFormState();setStatus("");showList();}
+$("backBtn").onclick=cancelForm;
+$("cancelEdit").onclick=cancelForm;
+$("addBtn").onclick=()=>{
+  clearFormState();
+  $("formTitle").textContent="Добавить товар";
+  $("saveBtn").textContent="Сохранить товар";
+  $("name").value="";
+  $("category").value=CATEGORIES[0];
+  $("price").value="";
+  $("oldPrice").value="";
+  $("description").value="";
+  $("color").value="";
+  $("fabric").value="";
+  $("statusSel").value="published";
+  renderPhotos();renderSizes();renderSpecs();
+  setStatus("");
+  showForm();
+};
+function openEdit(id){
+  const p=productsCache.find(x=>x.id===id);
+  if(!p)return;
+  clearFormState();
+  editingId=id;
+  $("formTitle").textContent="Редактировать товар";
+  $("saveBtn").textContent="Сохранить изменения";
+  $("name").value=p.name||"";
+  $("category").value=CATEGORIES.includes(p.category)?p.category:"Другое";
+  $("price").value=p.price;
+  $("oldPrice").value=p.oldPrice!=null?p.oldPrice:"";
+  $("description").value=p.description||"";
+  $("color").value=p.color||"";
+  $("fabric").value=p.fabric||"";
+  $("statusSel").value=p.status==="hidden"?"hidden":"published";
+  formImages=p.images.map(img=>({id:uid(),url:img.url,isPending:false}));
+  formSizes=[...p.sizes];
+  formSpecs=p.specs.map(s=>({name:s.name||"",value:s.value||""}));
+  renderPhotos();renderSizes();renderSpecs();
+  setStatus("");
+  showForm();
+}
+
+/* ---------- сохранение ---------- */
+$("saveBtn").onclick=async()=>{
+  const name=$("name").value.trim();
+  const priceRaw=$("price").value;
+  const price=Number(priceRaw);
+  const oldPriceRaw=$("oldPrice").value;
+  const oldPrice=oldPriceRaw===""?null:Number(oldPriceRaw);
+  const category=$("category").value;
+
+  if(!name){setStatus("Укажите название товара.");return;}
+  if(priceRaw===""||!Number.isFinite(price)||price<0){setStatus("Укажите корректную цену.");return;}
+  if(oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0)){setStatus("Некорректная старая цена.");return;}
+
+  // Готовим финальный массив изображений и проверяем суммарный размер строк
+  const finalImages=formImages.map(img=>({url:img.url}));
+  let totalChars=0;
+  for(const img of finalImages)totalChars+=img.url.length;
+  if(totalChars>TOTAL_CHARS_LIMIT){
+    setStatus("Слишком много фото для одного товара, оставьте до 5–6 снимков (или используйте ссылки на фото).");
+    return;
+  }
+
+  const saveBtn=$("saveBtn");
+  saveBtn.disabled=true;
+  setStatus("Сохраняем…");
+  try{
+    const data={
+      name,category,price,oldPrice,
+      description:$("description").value.trim(),
+      images:finalImages,
+      imageUrl:finalImages[0]?.url||"",
+      sizes:formSizes,
+      color:$("color").value.trim(),
+      fabric:$("fabric").value.trim(),
+      specs:formSpecs.map(s=>({name:(s.name||"").trim(),value:(s.value||"").trim()})).filter(s=>s.name||s.value),
+      status:$("statusSel").value==="hidden"?"hidden":"published",
+      updatedAt:serverTimestamp()
+    };
+
+    if(editingId){
+      const orig=productsCache.find(p=>p.id===editingId);
+      if(orig){
+        if(orig.tag!==undefined)data.tag=orig.tag;
+        if(orig.promoCode!==undefined)data.promoCode=orig.promoCode;
+      }
+      await updateDoc(doc(db,"products",editingId),data);
+    }else{
+      await addDoc(collection(db,"products"),{...data,createdAt:serverTimestamp()});
+    }
+
+    setStatus("Товар сохранён. Изменения сразу появились на витрине.");
+    clearFormState();
+    showList();
+  }catch(e){
+    setStatus("Не удалось сохранить: "+e.message);
+  }finally{
+    saveBtn.disabled=false;
+  }
+};
+
+/* ---------- удаление ---------- */
+async function removeProduct(id){
+  const p=productsCache.find(x=>x.id===id);
+  if(!p)return;
+  if(!confirm(`Удалить товар «${p.name}»? Это действие нельзя отменить.`))return;
+  try{
+    await deleteDoc(doc(db,"products",id));
+  }catch(e){
+    alert("Не удалось удалить товар: "+e.message);
+  }
+}
+</script></body></html>
