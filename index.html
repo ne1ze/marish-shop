@@ -634,11 +634,442 @@
     .profile-actions .secondary { background: transparent; color: var(--text-main); border-color: var(--accent-border); }
     .profile-actions .secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
     #accountStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
-    #adminPanelLink { margin-top: 12px; }
-    .profile-edit { margin-top: 16px; border-top: 1px solid var(--accent-border); padding-top: 14px; }
     #profileSaveStatus, #completeStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
     .hint { color: var(--text-secondary); font-size: 10px; line-height: 1.6; margin-top: 10px; letter-spacing: .02em; }
     .empty { color: var(--text-secondary); text-align: center; padding: 35px 10px; font-size: 13px; }
+
+    /* ================= WB ID style profile window ================= */
+    .profile-window {
+      position: relative;
+      width: min(920px, 100%);
+      max-height: 92vh;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 22px;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+    }
+    .profile-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 5;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-surface-light);
+      border: 1px solid var(--accent-border);
+      border-radius: 50%;
+      font-size: 26px;
+      line-height: 1;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .profile-close:hover { color: var(--accent); background: rgba(198, 156, 114, 0.12); transform: rotate(90deg); }
+    .profile-close:active { transform: rotate(90deg) scale(0.9); }
+
+    #accountSignedOut { padding: 25px; overflow-y: auto; max-height: 92vh; }
+    #accountSignedOut h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--text-main);
+    }
+    #accountSignedOut p { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
+    #accountSignedOut label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin: 15px 0 6px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    #accountSignedOut input {
+      width: 100%;
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg-surface-light);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: var(--sans);
+    }
+    #accountSignedOut input:focus { border-color: var(--accent); outline: none; }
+
+    #accountSignedIn {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+    .profile-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--accent-border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .profile-logo {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      color: var(--accent);
+      margin-bottom: 16px;
+      padding: 0 8px;
+    }
+    .profile-logo span {
+      color: var(--text-secondary);
+      font-size: 13px;
+      letter-spacing: .1em;
+      font-family: var(--sans);
+      margin-left: 4px;
+      font-weight: 500;
+    }
+    .profile-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .profile-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: left;
+      width: 100%;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      min-height: 40px;
+      transform: none;
+      box-shadow: none;
+    }
+    .profile-nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .profile-nav-item:hover {
+      background: var(--bg-surface-light);
+      color: var(--accent);
+      transform: none;
+      box-shadow: none;
+    }
+    .profile-nav-item:active {
+      transform: translateY(2px) scaleX(1.045) scaleY(0.93);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+    }
+    .profile-nav-item.active {
+      background: var(--bg-surface-light);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .profile-nav-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: #0F0E0D;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      line-height: 1;
+    }
+    .profile-nav-badge.visible { display: inline-flex; }
+    .profile-nav-logout {
+      margin-top: 12px;
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      min-height: 40px;
+      font-weight: 600;
+      text-align: center;
+      width: 100%;
+    }
+    .profile-nav-logout:hover { color: var(--accent); border-color: var(--accent); background: rgba(198, 156, 114, 0.08); }
+
+    .profile-content {
+      padding: 22px 24px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .profile-tab { display: none; }
+    .profile-tab.active { display: block; }
+    .profile-tab-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0 0 16px;
+      color: var(--text-main);
+    }
+    .profile-tab label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin: 15px 0 6px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .profile-tab input, .profile-tab textarea {
+      width: 100%;
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg-surface-light);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: var(--sans);
+    }
+    .profile-tab input:focus, .profile-tab textarea:focus { border-color: var(--accent); outline: none; }
+    .profile-tab textarea { resize: vertical; min-height: 70px; }
+
+    .profile-home-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-surface-light);
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .profile-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0F0E0D;
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+    .profile-home-info { flex: 1; min-width: 0; }
+    .profile-home-name {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .profile-home-contact {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .profile-home-arrow {
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--accent);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .profile-home-arrow:hover { border-color: var(--accent); background: rgba(198, 156, 114, 0.08); }
+
+    .profile-home-tiles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .profile-tile {
+      border: 1px solid var(--accent-border);
+      background: var(--bg-surface-light);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      width: 100%;
+      transform: none;
+      box-shadow: none;
+    }
+    .profile-tile:hover { border-color: var(--accent); transform: none; box-shadow: none; }
+    .profile-tile:active { transform: translateY(2px) scaleX(1.045) scaleY(0.93); }
+    .profile-tile-title {
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .profile-tile-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .profile-home-orders {
+      border-top: 1px solid var(--accent-border);
+      padding-top: 16px;
+    }
+    .profile-home-orders-title {
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .my-order {
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-surface-light);
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .my-order-num { font-family: var(--serif); font-size: 16px; letter-spacing: .06em; color: var(--text-main); font-weight: 600; }
+    .my-order-status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: .06em;
+      background: rgba(198, 156, 114, 0.12);
+      color: var(--accent);
+      margin-left: 8px;
+      text-transform: uppercase;
+    }
+    .my-order-status.st-paid { background: rgba(52, 168, 112, 0.15); color: #6ED29C; }
+    .my-order-status.st-cancel { background: rgba(224, 122, 95, 0.15); color: #E07A5F; }
+    .my-order-info { color: var(--text-secondary); margin-top: 4px; }
+    .my-order-total { margin-top: 6px; font-weight: 600; color: var(--accent); }
+    .my-order-empty { color: var(--text-secondary); font-size: 12px; padding: 10px 0; }
+    .my-order-items {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--accent-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .my-order-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 760px) {
+      .profile-modal { padding: 0; }
+      .profile-window {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100vh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+      #accountSignedOut { max-height: 100vh; max-height: 100dvh; }
+      .profile-close {
+        width: 44px;
+        height: 44px;
+        top: 8px;
+        right: 8px;
+        font-size: 28px;
+      }
+      .profile-layout {
+        display: flex;
+        flex-direction: column;
+      }
+      .profile-sidebar {
+        flex-direction: row;
+        align-items: center;
+        border-right: none;
+        border-bottom: 1px solid var(--accent-border);
+        padding: 56px 10px 10px 10px;
+        gap: 6px;
+        overflow: visible;
+        flex-shrink: 0;
+      }
+      .profile-logo { display: none; }
+      .profile-nav {
+        flex-direction: row;
+        gap: 4px;
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .profile-nav-item {
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding: 8px 12px;
+        min-height: 36px;
+        font-size: 12px;
+        gap: 6px;
+      }
+      .profile-nav-item svg { width: 16px; height: 16px; }
+      .profile-nav-logout {
+        flex-shrink: 0;
+        margin-top: 0;
+        padding: 8px 14px;
+        font-size: 10px;
+        min-height: 36px;
+        white-space: nowrap;
+        width: auto;
+      }
+      .profile-content {
+        padding: 16px;
+        flex: 1;
+        overflow-y: auto;
+      }
+      .profile-home-tiles { grid-template-columns: 1fr; }
+      input, textarea, select { font-size: 16px; }
+    }
 
     /* ================= Quick View (marketplace-style) ================= */
     .quick-view { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
@@ -691,7 +1122,6 @@
       align-items: start;
     }
 
-    /* Gallery */
     .qv-gallery {
       display: grid;
       grid-template-columns: 64px 1fr;
@@ -787,7 +1217,6 @@
       pointer-events: none;
     }
 
-    /* Info column */
     .qv-info { min-width: 0; }
     .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .22em; font-size: 10px; font-weight: 600; }
     .qv-name {
@@ -838,7 +1267,6 @@
     }
     .qv-info-price { display: none; }
 
-    /* Buy column */
     .qv-buy { position: sticky; top: 0; }
     .qv-price-card {
       background: var(--bg-surface-light);
@@ -898,7 +1326,6 @@
     }
     .qv-buy-now:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
 
-    /* Mobile sticky bar */
     .qv-mobile-bar {
       display: none;
       flex-shrink: 0;
@@ -1080,34 +1507,6 @@
     .order-btns .copy:hover { background: var(--accent); color: #0F0E0D; box-shadow: 0 6px 18px var(--accent-glow); }
     .order-note { font-size: 11px; color: var(--text-secondary); margin-top: 12px; line-height: 1.6; }
 
-    .my-orders { margin-top: 14px; border-top: 1px solid var(--accent-border); padding-top: 14px; }
-    .my-orders h4 { font-family: var(--serif); font-size: 18px; font-weight: 600; margin: 0 0 10px; color: var(--text-main); }
-    .my-order {
-      border: 1px solid var(--accent-border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--bg-surface-light);
-      margin-bottom: 8px;
-      font-size: 12px;
-    }
-    .my-order-num { font-family: var(--serif); font-size: 16px; letter-spacing: .06em; color: var(--text-main); font-weight: 600; }
-    .my-order-status {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10px;
-      letter-spacing: .06em;
-      background: rgba(198, 156, 114, 0.12);
-      color: var(--accent);
-      margin-left: 8px;
-      text-transform: uppercase;
-    }
-    .my-order-status.st-paid { background: rgba(52, 168, 112, 0.15); color: #6ED29C; }
-    .my-order-status.st-cancel { background: rgba(224, 122, 95, 0.15); color: #E07A5F; }
-    .my-order-info { color: var(--text-secondary); margin-top: 4px; }
-    .my-order-total { margin-top: 6px; font-weight: 600; color: var(--accent); }
-    .my-order-empty { color: var(--text-secondary); font-size: 12px; padding: 10px 0; }
-
     textarea:focus, input:focus, select:focus { outline: none; }
 
     input:-webkit-autofill,
@@ -1255,12 +1654,10 @@
   </aside>
 
   <div class="profile-modal" id="profileModal">
-    <div class="profile-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-        <h3>Личный кабинет MARISH</h3>
-        <button class="close" id="closeProfile" aria-label="Закрыть">×</button>
-      </div>
+    <div class="profile-window">
+      <button class="profile-close" id="closeProfile" aria-label="Закрыть">×</button>
       <section id="accountSignedOut">
+        <h3>Личный кабинет MARISH</h3>
         <p>Войди в аккаунт или создай новый, чтобы сохранять данные профиля и видеть свои заказы.</p>
         <label for="accountEmail">Электронная почта</label>
         <input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com">
@@ -1270,31 +1667,93 @@
           <button id="accountLogin">Войти</button>
           <button class="secondary" id="accountRegister">Регистрация</button>
         </div>
+        <p id="accountStatus" aria-live="polite"></p>
       </section>
       <section id="accountSignedIn" style="display:none">
-        <p>Вы вошли как <b id="accountUserEmail"></b></p>
-        <p id="accountRoleText">Аккаунт покупателя</p>
-        <a id="adminPanelLink" class="primary" href="/marish-shop/admin.html" style="display:none;text-align:center;width:100%;box-sizing:border-box">АДМИН-ПАНЕЛЬ</a>
-        <div class="profile-actions">
-          <button class="secondary" id="accountLogout">Выйти из аккаунта</button>
-          <button id="accountClose">Закрыть</button>
-        </div>
-        <div class="profile-edit" id="profileEditBlock">
-          <label for="profileName">Ваше имя</label>
-          <input id="profileName" type="text" placeholder="Ваше имя" autocomplete="name">
-          <label for="profilePhone">Номер телефона</label>
-          <input id="profilePhone" type="tel" placeholder="+7 (999) 000-00-00" autocomplete="tel">
-          <div class="profile-actions">
-            <button id="profileSaveBtn">Сохранить имя и телефон</button>
+        <div class="profile-layout">
+          <aside class="profile-sidebar">
+            <div class="profile-logo">MARISH <span>ID</span></div>
+            <nav class="profile-nav">
+              <button type="button" class="profile-nav-item active" data-profile-tab="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10.5L12 3l9 7.5"/>
+                  <path d="M5 9.5V21h14V9.5"/>
+                </svg>
+                <span>Главная</span>
+              </button>
+              <button type="button" class="profile-nav-item" data-profile-tab="data">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Мои данные</span>
+              </button>
+              <button type="button" class="profile-nav-item" data-profile-tab="orders">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+                <span>Мои заказы</span>
+                <span class="profile-nav-badge" id="profileOrdersBadge">0</span>
+              </button>
+              <a class="profile-nav-item" id="adminPanelLink" href="/marish-shop/admin.html" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                  <path d="M2 17l10 5 10-5"/>
+                  <path d="M2 12l10 5 10-5"/>
+                </svg>
+                <span>Админ-панель</span>
+              </a>
+            </nav>
+            <button type="button" class="profile-nav-logout" id="accountLogout">Выйти из аккаунта</button>
+          </aside>
+          <div class="profile-content">
+            <div class="profile-tab active" data-profile-content="home">
+              <div class="profile-home-card" id="homeProfileCard">
+                <div class="profile-avatar" id="homeAvatar">—</div>
+                <div class="profile-home-info">
+                  <div class="profile-home-name" id="homeUserName">—</div>
+                  <div class="profile-home-contact" id="homeUserPhone">—</div>
+                  <div class="profile-home-contact" id="homeUserEmail">—</div>
+                </div>
+                <button type="button" class="profile-home-arrow" data-goto-tab="data" aria-label="Мои данные">›</button>
+              </div>
+              <div class="profile-home-tiles">
+                <button type="button" class="profile-tile" data-goto-tab="data">
+                  <div class="profile-tile-title">Телефон</div>
+                  <div class="profile-tile-value" id="homeTilePhone">—</div>
+                </button>
+                <button type="button" class="profile-tile" data-goto-tab="data">
+                  <div class="profile-tile-title">Адрес доставки</div>
+                  <div class="profile-tile-value" id="homeTileAddress">—</div>
+                </button>
+              </div>
+              <div class="profile-home-orders">
+                <div class="profile-home-orders-title">Активные заказы</div>
+                <div id="homeOrdersList"><div class="my-order-empty">Активных заказов нет</div></div>
+              </div>
+            </div>
+            <div class="profile-tab" data-profile-content="data">
+              <h3 class="profile-tab-title">Мои данные</h3>
+              <label for="profileName">Ваше имя</label>
+              <input id="profileName" type="text" placeholder="Ваше имя" autocomplete="name">
+              <label for="profilePhone">Номер телефона</label>
+              <input id="profilePhone" type="tel" placeholder="+7 (999) 000-00-00" autocomplete="tel">
+              <label for="profileAddress">Адрес доставки</label>
+              <textarea id="profileAddress" placeholder="Город, улица, дом, квартира" rows="3"></textarea>
+              <div class="profile-actions">
+                <button type="button" id="profileSaveBtn">Сохранить</button>
+              </div>
+              <p id="profileSaveStatus" aria-live="polite"></p>
+            </div>
+            <div class="profile-tab" data-profile-content="orders">
+              <h3 class="profile-tab-title">Мои заказы</h3>
+              <div id="myOrdersList"><div class="my-order-empty">Заказов пока нет</div></div>
+            </div>
           </div>
-          <p id="profileSaveStatus" aria-live="polite"></p>
-        </div>
-        <div class="my-orders">
-          <h4>Мои заказы</h4>
-          <div id="myOrdersList"><div class="my-order-empty">Заказов пока нет</div></div>
         </div>
       </section>
-      <p id="accountStatus" aria-live="polite"></p>
     </div>
   </div>
 
@@ -1389,7 +1848,7 @@
     let currentUser = null;
     let currentOrderDocId = null;
     let myOrdersUnsub = null;
-    let currentUserProfile = { name: "", phone: "" };
+    let currentUserProfile = { name: "", phone: "", address: "" };
 
     let extraCategories = [];
     let productCategories = [];
@@ -2032,7 +2491,7 @@
       if(overlayEl) overlayEl.classList.remove("open");
     }
 
-    /* ---------- профиль: загрузка/сохранение имени и телефона ---------- */
+    /* ---------- профиль: загрузка/сохранение имени, телефона и адреса ---------- */
     async function loadUserProfile(uid){
       try{
         const snap = await getDoc(doc(db, "users", uid));
@@ -2040,21 +2499,23 @@
           const data = snap.data() || {};
           currentUserProfile = {
             name: data.name ? String(data.name) : "",
-            phone: data.phone ? String(data.phone) : ""
+            phone: data.phone ? String(data.phone) : "",
+            address: data.address ? String(data.address) : ""
           };
         } else {
-          currentUserProfile = { name: "", phone: "" };
+          currentUserProfile = { name: "", phone: "", address: "" };
         }
       }catch(e){
         console.warn("Не удалось загрузить профиль:", e);
-        currentUserProfile = { name: "", phone: "" };
+        currentUserProfile = { name: "", phone: "", address: "" };
       }
       try{
-        if(currentUserProfile.name || currentUserProfile.phone){
+        if(currentUserProfile.name || currentUserProfile.phone || currentUserProfile.address){
           let saved = {};
           try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
           if(currentUserProfile.name) saved.name = currentUserProfile.name;
           if(currentUserProfile.phone) saved.phone = currentUserProfile.phone;
+          if(currentUserProfile.address) saved.address = currentUserProfile.address;
           localStorage.setItem("marishProfile", JSON.stringify(saved));
         }
       }catch(_){}
@@ -2064,8 +2525,56 @@
     function fillProfileInputs(){
       const nameEl = document.getElementById("profileName");
       const phoneEl = document.getElementById("profilePhone");
+      const addressEl = document.getElementById("profileAddress");
       if(nameEl) nameEl.value = currentUserProfile.name || "";
       if(phoneEl) phoneEl.value = currentUserProfile.phone || "";
+      if(addressEl) addressEl.value = currentUserProfile.address || "";
+    }
+
+    function updateHomeTab(){
+      const name = currentUserProfile.name || "";
+      const phone = currentUserProfile.phone || "";
+      const address = currentUserProfile.address || "";
+      const email = currentUser ? (currentUser.email || "") : "";
+
+      const avatarEl = document.getElementById("homeAvatar");
+      if(avatarEl){
+        let initials = "?";
+        const nameTrim = name.trim();
+        if(nameTrim){
+          const parts = nameTrim.split(/\s+/);
+          if(parts.length >= 2){
+            initials = (parts[0][0] + parts[1][0]).toUpperCase();
+          } else {
+            initials = nameTrim.substring(0, 2).toUpperCase();
+          }
+        } else if(email){
+          initials = email.substring(0, 2).toUpperCase();
+        }
+        avatarEl.textContent = initials;
+      }
+
+      const nameEl = document.getElementById("homeUserName");
+      if(nameEl) nameEl.textContent = name || "Имя не указано";
+
+      const phoneEl = document.getElementById("homeUserPhone");
+      if(phoneEl) phoneEl.textContent = phone || "Телефон не указан";
+
+      const emailEl = document.getElementById("homeUserEmail");
+      if(emailEl) emailEl.textContent = email || "";
+
+      const tilePhoneEl = document.getElementById("homeTilePhone");
+      if(tilePhoneEl) tilePhoneEl.textContent = phone || "Не указан";
+
+      const tileAddressEl = document.getElementById("homeTileAddress");
+      if(tileAddressEl) tileAddressEl.textContent = address || "Не указан";
+    }
+
+    function resetProfileTabs(){
+      const homeNav = document.querySelector('[data-profile-tab="home"]');
+      if(homeNav) homeNav.classList.add("active");
+      document.querySelectorAll("[data-profile-tab]").forEach(b => b.classList.toggle("active", b === homeNav));
+      document.querySelectorAll("[data-profile-content]").forEach(p => p.classList.toggle("active", p.dataset.profileContent === "home"));
     }
 
     function maybeShowCompleteProfile(){
@@ -2113,7 +2622,7 @@
           email: currentUser.email || "",
           updatedAt: serverTimestamp()
         }, { merge: true });
-        currentUserProfile = { name: nameVal, phone: phoneVal };
+        currentUserProfile = Object.assign({}, currentUserProfile, { name: nameVal, phone: phoneVal });
         try{
           let saved = {};
           try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
@@ -2122,6 +2631,7 @@
           localStorage.setItem("marishProfile", JSON.stringify(saved));
         }catch(_){}
         fillProfileInputs();
+        updateHomeTab();
         if(statusEl) statusEl.textContent = "Сохранено.";
         const modal = document.getElementById("completeProfileModal");
         if(modal) modal.classList.remove("open");
@@ -2134,9 +2644,11 @@
       if(!currentUser) return;
       const nameEl = document.getElementById("profileName");
       const phoneEl = document.getElementById("profilePhone");
+      const addressEl = document.getElementById("profileAddress");
       const statusEl = document.getElementById("profileSaveStatus");
       const nameVal = nameEl ? nameEl.value.trim() : "";
       const phoneVal = phoneEl ? phoneEl.value.trim() : "";
+      const addressVal = addressEl ? addressEl.value.trim() : "";
       if(!nameVal || !phoneVal){
         if(statusEl) statusEl.textContent = "Заполните имя и телефон.";
         return;
@@ -2146,21 +2658,67 @@
         await setDoc(doc(db, "users", currentUser.uid), {
           name: nameVal,
           phone: phoneVal,
+          address: addressVal,
           email: currentUser.email || "",
           updatedAt: serverTimestamp()
         }, { merge: true });
-        currentUserProfile = { name: nameVal, phone: phoneVal };
+        currentUserProfile = Object.assign({}, currentUserProfile, { name: nameVal, phone: phoneVal, address: addressVal });
         try{
           let saved = {};
           try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
           saved.name = nameVal;
           saved.phone = phoneVal;
+          saved.address = addressVal;
           localStorage.setItem("marishProfile", JSON.stringify(saved));
         }catch(_){}
+        updateHomeTab();
         if(statusEl) statusEl.textContent = "Сохранено.";
       }catch(e){
         if(statusEl) statusEl.textContent = "Не удалось сохранить: " + e.message;
       }
+    }
+
+    /* ---------- рендер карточки заказа ---------- */
+    function formatOrderDate(o){
+      try{
+        if(o.createdAt && typeof o.createdAt.toDate === "function"){
+          const d = o.createdAt.toDate();
+          return d.toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit", year: "numeric"});
+        }
+      }catch(_){}
+      return "";
+    }
+
+    function renderOrderCardHtml(o, compact){
+      const st = o.status || "Оформляется";
+      let cls = "";
+      if(st === "Оплачен" || st === "Собирается" || st === "В пути" || st === "Приехал" || st === "Выдан") cls = "st-paid";
+      else if(st === "Отменён") cls = "st-cancel";
+      const total = Number(o.total) || 0;
+      let itemsCount = 0;
+      if(Array.isArray(o.items)){
+        for(let j = 0; j < o.items.length; j++) itemsCount += (Number(o.items[j].qty) || 1);
+      }
+      const dateStr = formatOrderDate(o);
+      let html = '<div class="my-order">' +
+        '<span class="my-order-num">' + esc(o.orderNumber || "—") + '</span>' +
+        '<span class="my-order-status ' + cls + '">' + esc(st) + '</span>' +
+        '<div class="my-order-info">' + (itemsCount ? ('Позиций: ' + itemsCount) : '') + (dateStr ? ((itemsCount ? ' · ' : '') + esc(dateStr)) : '') + '</div>' +
+        '<div class="my-order-total">' + money(total) + '</div>';
+      if(!compact && Array.isArray(o.items) && o.items.length){
+        html += '<div class="my-order-items">';
+        for(let j = 0; j < o.items.length; j++){
+          const it = o.items[j];
+          const nm = esc(it.name || "Товар");
+          const sz = it.size ? (" (" + esc(it.size) + ")") : "";
+          const qty = Number(it.qty) || 1;
+          const price = Number(it.price) || 0;
+          html += '<div class="my-order-item"><span>' + nm + sz + ' × ' + qty + '</span><span>' + money(price * qty) + '</span></div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      return html;
     }
 
     /* ---------- делегирование событий ---------- */
@@ -2242,6 +2800,23 @@
       });
     }
 
+    function setupProfileTabs(){
+      document.querySelectorAll("[data-profile-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.profileTab;
+          document.querySelectorAll("[data-profile-tab]").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll("[data-profile-content]").forEach(p => p.classList.toggle("active", p.dataset.profileContent === tab));
+        });
+      });
+      document.querySelectorAll("[data-goto-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.gotoTab;
+          const navItem = document.querySelector('[data-profile-tab="' + tab + '"]');
+          if(navItem) navItem.click();
+        });
+      });
+    }
+
     /* ---------- обработчики прочего UI ---------- */
     function setupUiHandlers(){
       const qvCloseEl = document.getElementById("qvClose");
@@ -2309,13 +2884,11 @@
       const adminPanelLink = document.getElementById("adminPanelLink");
       const openProfileBtn = document.getElementById("openProfile");
       const closeProfileBtn = document.getElementById("closeProfile");
-      const accountCloseBtn = document.getElementById("accountClose");
 
       function openProfile(){ if(accountStatus) accountStatus.textContent = ""; if(profileModal) profileModal.classList.add("open"); }
       function closeProfile(){ if(profileModal) profileModal.classList.remove("open"); }
       if(openProfileBtn) openProfileBtn.addEventListener("click", openProfile);
       if(closeProfileBtn) closeProfileBtn.addEventListener("click", closeProfile);
-      if(accountCloseBtn) accountCloseBtn.addEventListener("click", closeProfile);
       if(profileModal) profileModal.addEventListener("click", e => { if(e.target === profileModal) closeProfile(); });
 
       const completeSaveBtn = document.getElementById("completeSaveBtn");
@@ -2348,34 +2921,43 @@
             return tb - ta;
           });
           const profileBadge = document.getElementById("profileCount");
+          const ordersBadge = document.getElementById("profileOrdersBadge");
+          let activeOrders = 0;
+          for(let k = 0; k < orders.length; k++){
+            const st = orders[k].status || "Оформляется";
+            if(st !== "Выдан" && st !== "Отменён") activeOrders++;
+          }
           if(profileBadge && profileBadge.classList){
-            let activeOrders = 0;
-            for(let k = 0; k < orders.length; k++){
-              const st = orders[k].status || "Оформляется";
-              if(st !== "Выдан" && st !== "Отменён") activeOrders++;
-            }
             profileBadge.textContent = String(activeOrders);
             profileBadge.classList.toggle("visible", activeOrders > 0);
           }
+          if(ordersBadge && ordersBadge.classList){
+            ordersBadge.textContent = String(activeOrders);
+            ordersBadge.classList.toggle("visible", activeOrders > 0);
+          }
+
+          const homeOrdersList = document.getElementById("homeOrdersList");
+          if(homeOrdersList){
+            let activeList = [];
+            for(let k = 0; k < orders.length; k++){
+              const st = orders[k].status || "Оформляется";
+              if(st !== "Выдан" && st !== "Отменён") activeList.push(orders[k]);
+            }
+            if(!activeList.length){
+              homeOrdersList.innerHTML = '<div class="my-order-empty">Активных заказов нет</div>';
+            } else {
+              let html = "";
+              for(let k = 0; k < activeList.length; k++){
+                html += renderOrderCardHtml(activeList[k], true);
+              }
+              homeOrdersList.innerHTML = html;
+            }
+          }
+
           if(!orders.length){ listEl.innerHTML = '<div class="my-order-empty">Заказов пока нет</div>'; return; }
           let html = "";
           for(let i = 0; i < orders.length; i++){
-            const o = orders[i];
-            const st = o.status || "Оформляется";
-            let cls = "";
-            if(st === "Оплачен" || st === "Собирается" || st === "В пути" || st === "Приехал" || st === "Выдан") cls = "st-paid";
-            else if(st === "Отменён") cls = "st-cancel";
-            const total = Number(o.total) || 0;
-            let itemsCount = 0;
-            if(Array.isArray(o.items)){
-              for(let j = 0; j < o.items.length; j++) itemsCount += (Number(o.items[j].qty) || 1);
-            }
-            html += '<div class="my-order">' +
-              '<span class="my-order-num">' + esc(o.orderNumber || "—") + '</span>' +
-              '<span class="my-order-status ' + cls + '">' + esc(st) + '</span>' +
-              '<div class="my-order-info">' + (itemsCount ? ('Позиций: ' + itemsCount) : '') + '</div>' +
-              '<div class="my-order-total">' + money(total) + '</div>' +
-            '</div>';
+            html += renderOrderCardHtml(orders[i], false);
           }
           listEl.innerHTML = html;
         }, err => {
@@ -2387,38 +2969,37 @@
       async function refreshAccount(user){
         currentUser = user || null;
         if(!user){
-          currentUserProfile = { name: "", phone: "" };
+          currentUserProfile = { name: "", phone: "", address: "" };
           if(accountSignedOut) accountSignedOut.style.display = "block";
           if(accountSignedIn) accountSignedIn.style.display = "none";
           if(adminPanelLink) adminPanelLink.style.display = "none";
           stopMyOrders();
           const profileBadge = document.getElementById("profileCount");
           if(profileBadge && profileBadge.classList) profileBadge.classList.remove("visible");
+          const ordersBadge = document.getElementById("profileOrdersBadge");
+          if(ordersBadge && ordersBadge.classList) ordersBadge.classList.remove("visible");
           fillProfileInputs();
+          updateHomeTab();
           maybeShowCompleteProfile();
           return;
         }
         if(accountSignedOut) accountSignedOut.style.display = "none";
-        if(accountSignedIn) accountSignedIn.style.display = "block";
-        const emailEl = document.getElementById("accountUserEmail");
-        if(emailEl) emailEl.textContent = user.email || "";
+        if(accountSignedIn) accountSignedIn.style.display = "flex";
+        resetProfileTabs();
         try{
           const adminSnap = await getDoc(doc(db, "admins", user.uid));
           const isAdmin = adminSnap.exists();
           if(adminPanelLink){
             if(isAdmin) adminPanelLink.href = "/marish-shop/admin.html";
-            adminPanelLink.style.display = isAdmin ? "block" : "none";
+            adminPanelLink.style.display = isAdmin ? "flex" : "none";
           }
-          const roleEl = document.getElementById("accountRoleText");
-          if(roleEl) roleEl.textContent = isAdmin ? "Владелец магазина" : "Аккаунт покупателя";
         }catch(e){
           if(adminPanelLink) adminPanelLink.style.display = "none";
-          const roleEl = document.getElementById("accountRoleText");
-          if(roleEl) roleEl.textContent = "Не удалось проверить права доступа.";
           console.error("Admin role check:", e);
         }
         await loadUserProfile(user.uid);
         fillProfileInputs();
+        updateHomeTab();
         maybeShowCompleteProfile();
         startMyOrders(user.uid);
       }
@@ -2444,6 +3025,7 @@
           if(accountStatus) accountStatus.textContent = "Аккаунт создан. Заполните имя и телефон.";
           await loadUserProfile(cred.user.uid);
           fillProfileInputs();
+          updateHomeTab();
           maybeShowCompleteProfile();
         }catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
       });
@@ -2492,6 +3074,7 @@
         if(currentUser){
           if(currentUserProfile.name) customer.name = currentUserProfile.name;
           if(currentUserProfile.phone) customer.phone = currentUserProfile.phone;
+          if(currentUserProfile.address && !customer.comment) customer.comment = currentUserProfile.address;
         }
         let ref;
         try{
@@ -2617,6 +3200,7 @@
     /* ---------- запуск ---------- */
     setupProductsDelegation();
     setupCartDelegation();
+    setupProfileTabs();
     setupUiHandlers();
 
     cart = loadCartFromStorage();
