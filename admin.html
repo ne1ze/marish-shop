@@ -26,13 +26,11 @@ label{display:block;font-size:12px;margin:12px 0 6px}
 textarea:focus,input:focus,select:focus{outline:2px solid #c9ad96;outline-offset:1px}
 button:disabled{opacity:.55;cursor:wait}
 .hidden{display:none!important}
-
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tab{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:10px 18px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .tab.active{background:var(--ink);color:#fff}
 .tab-badge{display:inline-grid;place-items:center;background:var(--accent);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:10px;line-height:1}
 .tab.active .tab-badge{background:#fff;color:var(--ink)}
-
 .admin-list{display:flex;flex-direction:column;gap:10px}
 .admin-item{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
 .admin-item .thumb{width:64px;height:64px;flex:0 0 64px;border-radius:10px;overflow:hidden;background:#eee;display:grid;place-items:center;color:#998;font-size:10px}
@@ -46,7 +44,6 @@ button:disabled{opacity:.55;cursor:wait}
 .admin-item .row-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
 .admin-item .row-actions button{padding:9px 13px;font-size:11px}
 .empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:13px}
-
 .form-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .form-head h2{margin:0}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:10px}
@@ -70,7 +67,10 @@ button:disabled{opacity:.55;cursor:wait}
 .new-cat-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .new-cat-row input{flex:1;min-width:120px}
 .new-cat-row button{flex:0 0 auto;white-space:nowrap;padding:10px 14px}
-
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:20px}
+.cat-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px 5px 12px;font-size:11px;color:var(--ink)}
+.cat-chip-rm{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.cat-chip-rm:hover{color:#9b4b3d}
 .orders-search{margin-bottom:14px}
 .orders-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .status-chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:11px;cursor:pointer;min-height:34px}
@@ -79,6 +79,10 @@ button:disabled{opacity:.55;cursor:wait}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .order-number{font-family:Georgia;font-size:22px;letter-spacing:.05em;font-weight:400}
 .order-date{color:var(--muted);font-size:11px}
+.order-customer{margin-bottom:10px;padding:10px 12px;background:#f4eee8;border-radius:10px;border:1px solid #e8e2d9}
+.order-customer-name{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.order-customer-phone{font-size:15px;color:var(--accent);text-decoration:none;font-weight:600;display:inline-block}
+.order-customer-phone:hover{text-decoration:underline}
 .order-meta{font-size:13px;line-height:1.5;margin-bottom:8px}
 .order-comment{color:var(--muted);font-size:12px;margin-top:4px;white-space:pre-line}
 .order-status{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
@@ -88,15 +92,8 @@ button:disabled{opacity:.55;cursor:wait}
 .order-items{font-size:13px;line-height:1.6;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .order-item{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px}
 .order-total{font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);text-align:right}
-
-.new-order-banner{
-  position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;
-  background:#277b50;color:#fff;padding:14px 18px;border-radius:14px;
-  box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;align-items:center;
-  gap:12px;flex-wrap:wrap;max-width:calc(100% - 28px);font-size:13px;
-}
+.new-order-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;background:#277b50;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:calc(100% - 28px);font-size:13px}
 .new-order-banner button{background:#fff;color:#277b50;border-color:#fff;padding:8px 14px;font-size:12px}
-
 @media(max-width:720px){
   .wrap{margin:20px auto}
   .panel{padding:17px}
@@ -140,9 +137,10 @@ button:disabled{opacity:.55;cursor:wait}
 <section class="panel hidden" id="dashboard">
   <div class="top">
     <div><h1>Товары MARISH</h1><p id="who"></p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="secondary" id="notifyBtnHeader">Включить уведомления о заказах</button>
-      <button class="secondary" id="logoutBtn">Выйти</button>
+      <a href="index.html" class="btn" style="text-decoration:none">На сайт</a>
+      <button class="secondary" id="logoutBtn" style="opacity:.65">Выйти</button>
     </div>
   </div>
 
@@ -178,6 +176,7 @@ button:disabled{opacity:.55;cursor:wait}
               <input id="newCategoryInput" type="text" placeholder="Новая категория (например, Кардиганы)">
               <button id="addCategoryBtn" type="button" class="secondary">Добавить категорию</button>
             </div>
+            <div class="cat-chips" id="savedCategoriesList"></div>
           </div>
           <div><label for="price">Цена, ₽ *</label><input id="price" type="number" min="0" step="1" placeholder="2500"></div>
           <div><label for="oldPrice">Старая цена, ₽ (необязательно)</label><input id="oldPrice" type="number" min="0" step="1" placeholder="3200"></div>
@@ -283,6 +282,7 @@ let audioCtx=null;
 let bannerTimer=null;
 let ordersInitialized=false;
 let knownOrderIds=new Set();
+let swRegistration=null;
 
 const login=$("login"),dashboard=$("dashboard"),denied=$("denied");
 
@@ -291,7 +291,6 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
 const setStatus=m=>{const el=$("statusAdmin");if(el)el.textContent=m;};
 
-/* ---------- показ секций ---------- */
 function showSection(el){
   [login,denied,dashboard].forEach(sec=>{
     if(!sec)return;
@@ -369,12 +368,52 @@ function populateCategorySelect(selectedValue){
     sel.appendChild(opt);
   }
 }
+function renderSavedCategoriesList(){
+  const box=$("savedCategoriesList");
+  if(!box)return;
+  if(!savedCategories.length){
+    box.innerHTML='<span class="note">Сохранённых категорий пока нет</span>';
+    return;
+  }
+  let html="";
+  for(let i=0;i<savedCategories.length;i++){
+    const c=savedCategories[i];
+    html=html+'<span class="cat-chip">'+safe(c)+
+      '<button type="button" class="cat-chip-rm" data-cat-rm="'+safe(c)+'" title="Удалить категорию">×</button>'+
+      '</span>';
+  }
+  box.innerHTML=html;
+  box.querySelectorAll("[data-cat-rm]").forEach(b=>{
+    b.onclick=()=>deleteCategory(b.dataset.catRm);
+  });
+}
+async function deleteCategory(name){
+  if(!name)return;
+  if(!confirm('Удалить категорию «'+name+'»? Товары с этой категорией останутся, но её не будет в списке.'))return;
+  try{
+    const ref=doc(db,"settings","categories");
+    const snap=await getDoc(ref);
+    let items=[];
+    if(snap.exists()&&Array.isArray(snap.data().items)){
+      items=snap.data().items.map(x=>String(x).trim()).filter(Boolean);
+    }
+    items=items.filter(c=>c.toLowerCase()!==String(name).toLowerCase());
+    await setDoc(ref,{items:items,updatedAt:serverTimestamp()},{merge:true});
+    savedCategories=savedCategories.filter(c=>c.toLowerCase()!==String(name).toLowerCase());
+    renderSavedCategoriesList();
+    populateCategorySelect();
+    setStatus("Категория «"+name+"» удалена.");
+  }catch(e){
+    setStatus("Не удалось удалить категорию: "+e.message);
+  }
+}
 async function loadSavedCategories(){
   try{
     const snap=await getDoc(doc(db,"settings","categories"));
     if(snap.exists()&&Array.isArray(snap.data().items)){
       savedCategories=snap.data().items.map(x=>String(x).trim()).filter(Boolean);
     }
+    renderSavedCategoriesList();
   }catch(e){console.warn("Не удалось загрузить категории:",e);}
 }
 async function addCategory(){
@@ -403,6 +442,7 @@ async function addCategory(){
     if(!savedCategories.some(c=>c.toLowerCase()===v.toLowerCase()))savedCategories.push(v);
     inp.value="";
     populateCategorySelect(v);
+    renderSavedCategoriesList();
     setStatus("Категория «"+v+"» добавлена и выбрана.");
   }catch(e){
     setStatus("Не удалось сохранить категорию: "+e.message);
@@ -444,18 +484,48 @@ function playSoftChime(){
     o2.start(now+0.12);o2.stop(now+0.4);
   }catch(e){}
 }
-function requestOrderNotifications(){
+async function registerServiceWorker(){
+  if(swRegistration)return swRegistration;
+  if(!("serviceWorker" in navigator))return null;
+  try{
+    const swCode=
+      "self.addEventListener('install', function(e){ self.skipWaiting(); });"+
+      "self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });"+
+      "self.addEventListener('notificationclick', function(e){ e.notification.close(); });";
+    const blob=new Blob([swCode],{type:"application/javascript"});
+    const url=URL.createObjectURL(blob);
+    const basePath=(function(){
+      const p=location.pathname;
+      const idx=p.lastIndexOf("/");
+      return idx>=0?p.substring(0,idx+1):"/";
+    })();
+    const reg=await navigator.serviceWorker.register(url,{scope:basePath});
+    swRegistration=reg;
+    return reg;
+  }catch(e){
+    console.warn("Service Worker registration failed:",e);
+    return null;
+  }
+}
+async function requestOrderNotifications(){
   ensureAudio();
-  if("Notification" in window){
-    if(Notification.permission==="default"){
-      Notification.requestPermission().then(p=>{
-        setStatus("Уведомления о заказах: "+p+". Звук разблокирован.");
-      });
-    }else{
-      setStatus("Уведомления о заказах уже: "+Notification.permission+". Звук разблокирован.");
-    }
-  }else{
+  if(!("Notification" in window)){
     setStatus("Браузер не поддерживает системные уведомления. Звук разблокирован.");
+    return;
+  }
+  try{
+    if(Notification.permission==="default"){
+      const p=await Notification.requestPermission();
+      if(p==="granted"){ await registerServiceWorker(); }
+      setStatus("Уведомления о заказах: "+p+". Звук разблокирован.");
+    }else if(Notification.permission==="granted"){
+      await registerServiceWorker();
+      setStatus("Уведомления о заказах разрешены. Звук разблокирован.");
+    }else{
+      setStatus("Уведомления о заказах запрещены в настройках браузера.");
+    }
+  }catch(e){
+    setStatus("Не удалось запросить уведомления: "+e.message);
   }
 }
 const notifyBtnHeader=$("notifyBtnHeader");
@@ -469,10 +539,12 @@ function showNewOrderBanner(order){
   if(!banner||!textEl)return;
   const num=order.orderNumber||"—";
   const total=Number(order.total)||0;
-  textEl.textContent="Новый заказ № "+num+" на сумму "+money(total);
+  const custName=order.customerName||"Без имени";
+  const custPhone=order.customerPhone||"телефон не указан";
+  textEl.textContent="Новый заказ № "+num+" от "+custName+" ("+custPhone+") на сумму "+money(total);
   banner.style.display="flex";
   if(bannerTimer)clearTimeout(bannerTimer);
-  bannerTimer=setTimeout(()=>{banner.style.display="none";},8000);
+  bannerTimer=setTimeout(()=>{banner.style.display="none";},9000);
 }
 const bannerOpenBtn=$("newOrderBannerOpen");
 if(bannerOpenBtn)bannerOpenBtn.onclick=function(){
@@ -481,6 +553,35 @@ if(bannerOpenBtn)bannerOpenBtn.onclick=function(){
   const banner=$("newOrderBanner");
   if(banner)banner.style.display="none";
 };
+
+async function notifyNewOrder(order){
+  const num=order.orderNumber||"—";
+  const total=Number(order.total)||0;
+  const custName=order.customerName||"Без имени";
+  const custPhone=order.customerPhone||"не указан";
+  const title="Новый заказ MARISH";
+  const body="Новый заказ № "+num+" от "+custName+" ("+custPhone+") на сумму "+money(total)+" ₽";
+
+  try{ if(navigator.vibrate)navigator.vibrate([200,100,200]); }catch(e){}
+  playSoftChime();
+  setTimeout(()=>{playSoftChime();},350);
+
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{
+    if(swRegistration&&typeof swRegistration.showNotification==="function"){
+      await swRegistration.showNotification(title,{
+        body:body,
+        tag:"order-"+num,
+        requireInteraction:false
+      });
+    }else{
+      const n=new Notification(title,{body:body});
+      setTimeout(()=>{try{n.close();}catch(e){}},9000);
+    }
+  }catch(e){
+    console.warn("Notification failed:",e);
+  }
+}
 
 /* ---------- товары: слушатель ---------- */
 function startProductsListener(){
@@ -519,15 +620,7 @@ function startOrdersListener(){
           knownOrderIds.add(d.id);
           const data=d.data();
           showNewOrderBanner(data);
-          playSoftChime();
-          if("Notification" in window&&Notification.permission==="granted"){
-            try{
-              const n=new Notification("Новый заказ MARISH",{
-                body:"Заказ "+(data.orderNumber||"—")+" — "+money(Number(data.total)||0)
-              });
-              setTimeout(()=>{try{n.close();}catch(_){}},8000);
-            }catch(_){}
-          }
+          notifyNewOrder(data);
         }
       });
     }
@@ -699,17 +792,20 @@ function renderOrders(){
     }
     const total=Number(o.total)||0;
     const commentHtml=o.comment?'<div class="order-comment">'+safe(o.comment)+'</div>':"";
-    const phoneHtml=o.customerPhone?'<div>'+safe(o.customerPhone)+'</div>':"";
+    const cleanPhone=o.customerPhone?String(o.customerPhone).replace(/[^+\d]/g,""):"";
+    const customerHtml='<div class="order-customer">'+
+      '<div class="order-customer-name">'+safe(o.customerName||"Без имени")+'</div>'+
+      (o.customerPhone
+        ?'<a class="order-customer-phone" href="tel:'+safe(cleanPhone)+'">'+safe(o.customerPhone)+'</a>'
+        :'<span style="color:var(--muted);font-size:13px">Телефон не указан</span>')+
+    '</div>';
     html=html+'<article class="order-card" data-order-card="'+safe(o.id)+'">'+
       '<div class="order-head">'+
         '<span class="order-number">'+num+'</span>'+
         '<span class="order-date">'+safe(date)+'</span>'+
       '</div>'+
-      '<div class="order-meta">'+
-        '<div><b>'+safe(o.customerName||"Без имени")+'</b></div>'+
-        phoneHtml+
-        commentHtml+
-      '</div>'+
+      customerHtml+
+      (commentHtml?('<div class="order-meta">'+commentHtml+'</div>'):"")+
       '<div class="order-status">'+
         '<label>Статус</label>'+
         '<select data-order-status="'+safe(o.id)+'">'+statusOptions+'</select>'+
