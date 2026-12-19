@@ -638,26 +638,34 @@
     .hint { color: var(--text-secondary); font-size: 10px; line-height: 1.6; margin-top: 10px; letter-spacing: .02em; }
     .empty { color: var(--text-secondary); text-align: center; padding: 35px 10px; font-size: 13px; }
 
+    /* ================= Quick View (marketplace-style) ================= */
     .quick-view { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
     .quick-view.open { display: flex; }
     .qv-backdrop { position: absolute; inset: 0; background: rgba(15, 14, 13, 0.75); backdrop-filter: blur(4px); }
     .qv-panel {
       position: relative;
-      width: min(1080px, 100%);
+      display: flex;
+      flex-direction: column;
+      width: min(1200px, 100%);
       max-height: 92vh;
-      overflow: auto;
+      overflow: hidden;
       background: var(--bg-surface);
       border: 1px solid var(--accent-border);
       border-radius: 22px;
-      padding: 22px;
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+    }
+    .qv-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      min-height: 0;
     }
     .qv-close {
       position: absolute;
       top: 14px;
       right: 16px;
-      z-index: 3;
-      border: 0;
+      z-index: 5;
+      border: 1px solid var(--accent-border);
       background: var(--bg-surface-light);
       width: 40px;
       height: 40px;
@@ -670,12 +678,58 @@
       justify-content: center;
       padding: 0;
       cursor: pointer;
-      border: 1px solid var(--accent-border);
     }
     .qv-close:hover { color: var(--accent); background: rgba(198, 156, 114, 0.12); transform: rotate(90deg); }
     .qv-close:active { transform: rotate(90deg) scale(0.9); }
-    .qv-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px; }
-    .qv-stage { position: relative; aspect-ratio: 4/5; background: var(--bg-surface-light); border-radius: 16px; overflow: hidden; }
+
+    .qv-layout {
+      display: grid;
+      grid-template-columns: 46% 30% 24%;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Gallery */
+    .qv-gallery {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      grid-template-areas: "thumbs stage";
+      gap: 12px;
+      align-items: start;
+      min-width: 0;
+    }
+    .qv-thumbs {
+      grid-area: thumbs;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 65vh;
+      padding-right: 2px;
+    }
+    .qv-thumb {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg-surface-light);
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    .qv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .qv-thumb.active { border-color: var(--accent); }
+    .qv-stage {
+      grid-area: stage;
+      position: relative;
+      aspect-ratio: 3/4;
+      background: var(--bg-surface-light);
+      border-radius: 16px;
+      overflow: hidden;
+      min-width: 0;
+    }
     .qv-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .qv-placeholder {
       width: 100%;
@@ -711,40 +765,38 @@
       display: grid;
       place-items: center;
       cursor: pointer;
+      z-index: 2;
     }
     .qv-nav:hover { color: var(--accent); border-color: var(--accent); }
     .qv-prev { left: 10px; }
     .qv-next { right: 10px; }
-    .qv-thumbs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
-    .qv-thumb {
-      flex: 0 0 72px;
-      width: 72px;
-      height: 72px;
-      border: 2px solid transparent;
-      border-radius: 10px;
-      padding: 0;
-      overflow: hidden;
-      background: var(--bg-surface-light);
-      cursor: pointer;
-      transition: border-color 0.22s ease;
+    .qv-counter {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 14, 13, 0.85);
+      color: var(--text-main);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      z-index: 2;
+      pointer-events: none;
     }
-    .qv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .qv-thumb.active { border-color: var(--accent); }
-    .qv-counter { margin-top: 8px; font-size: 11px; color: var(--text-secondary); text-align: center; letter-spacing: .08em; }
+
+    /* Info column */
+    .qv-info { min-width: 0; }
+    .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .22em; font-size: 10px; font-weight: 600; }
     .qv-name {
       font-family: var(--serif);
-      font-size: clamp(26px, 3vw, 38px);
+      font-size: clamp(24px, 2.4vw, 34px);
       font-weight: 600;
-      margin: 8px 0 10px;
+      margin: 8px 0 16px;
       line-height: 1.1;
       color: var(--text-main);
     }
-    .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .22em; font-size: 10px; font-weight: 600; }
-    .qv-price { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
-    .qv-old { color: var(--text-secondary); text-decoration: line-through; font-size: 14px; }
-    .qv-current { font-size: 22px; font-weight: 600; color: var(--accent); }
-    .qv-description { color: var(--text-secondary); font-size: 13px; line-height: 1.7; white-space: pre-line; margin: 0 0 16px; }
-    .qv-block { margin-bottom: 14px; }
+    .qv-block { margin-bottom: 16px; }
     .qv-block-title {
       font-size: 11px;
       letter-spacing: .12em;
@@ -764,19 +816,57 @@
     }
     .qv-size:hover { border-color: var(--accent); color: var(--accent); }
     .qv-size.active { background: var(--accent); border-color: var(--accent); color: #0F0E0D; font-weight: 600; }
-    .qv-attr { font-size: 13px; margin-bottom: 8px; color: var(--text-main); }
-    .qv-attr-key { color: var(--text-secondary); }
-    .qv-specs { display: flex; flex-direction: column; gap: 6px; }
+    .qv-specs { display: flex; flex-direction: column; gap: 2px; }
     .qv-spec {
       display: flex;
-      justify-content: space-between;
-      gap: 10px;
+      align-items: baseline;
+      gap: 6px;
       font-size: 13px;
-      border-bottom: 1px dashed var(--accent-border);
-      padding-bottom: 6px;
-      color: var(--text-main);
+      padding: 4px 0;
     }
-    .qv-spec span:first-child { color: var(--text-secondary); }
+    .qv-spec .name { color: var(--text-secondary); flex-shrink: 0; }
+    .qv-spec .dots { flex: 1; border-bottom: 1px dotted var(--accent-border); transform: translateY(-4px); }
+    .qv-spec .value { color: var(--text-main); text-align: right; flex-shrink: 0; }
+    .qv-description {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-line;
+      margin: 0;
+    }
+    .qv-info-price { display: none; }
+
+    /* Buy column */
+    .qv-buy { position: sticky; top: 0; }
+    .qv-price-card {
+      background: var(--bg-surface-light);
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .qv-price-current {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .qv-price-old {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .qv-stock {
+      color: #6ED29C;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+    .qv-buttons { display: flex; flex-direction: column; gap: 10px; }
     .qv-add {
       width: 100%;
       border: 1px solid var(--accent);
@@ -787,12 +877,114 @@
       font-size: 11px;
       letter-spacing: .14em;
       text-transform: uppercase;
-      margin-top: 8px;
       font-weight: 600;
       cursor: pointer;
     }
     .qv-add:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 6px 18px var(--accent-glow); }
+    .qv-buy-now {
+      width: 100%;
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--text-main);
+      padding: 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .qv-buy-now:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
 
+    /* Mobile sticky bar */
+    .qv-mobile-bar {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-surface);
+      border-top: 1px solid var(--accent-border);
+      z-index: 5;
+    }
+    .qv-mobile-price { display: flex; flex-direction: column; gap: 2px; }
+    .qv-mobile-price-current {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .qv-mobile-price-old {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      font-size: 12px;
+    }
+    .qv-mobile-action { flex: 1; max-width: 220px; }
+    .qv-mobile-action .qv-add,
+    .qv-mobile-action .qty-control { width: 100%; min-height: 46px; }
+    .qv-mobile-action .qty-control { padding: 4px; }
+    .qv-mobile-action .qty-btn { width: 38px; height: 38px; }
+
+    @media (max-width: 860px) {
+      .quick-view { padding: 0; }
+      .qv-panel {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+      .qv-scroll { padding: 16px; }
+      .qv-layout { display: flex; flex-direction: column; gap: 18px; }
+      .qv-gallery {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+      }
+      .qv-thumbs {
+        order: 2;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-height: none;
+        padding-right: 0;
+        padding-bottom: 4px;
+      }
+      .qv-stage {
+        order: 1;
+        aspect-ratio: 1/1;
+      }
+      .qv-thumb { width: 60px; height: 60px; }
+      .qv-buy { display: none; }
+      .qv-mobile-bar { display: flex; }
+      .qv-close { width: 44px; height: 44px; top: 10px; right: 10px; font-size: 28px; }
+      .qv-info-price {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0 0 16px;
+      }
+      .qv-info-price-current {
+        font-family: var(--serif);
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+      .qv-info-price-old {
+        color: var(--text-secondary);
+        text-decoration: line-through;
+        font-size: 14px;
+      }
+    }
+
+    /* Order modal */
     .order-modal {
       position: fixed;
       z-index: 110;
@@ -967,11 +1159,6 @@
       .section { padding-top: 38px; }
       input, select, textarea { font-size: 16px; }
       button { min-height: 44px; }
-      .quick-view { padding: 0; }
-      .qv-panel { width: 100%; max-height: 100vh; height: 100vh; border-radius: 0; padding: 16px; }
-      .qv-grid { grid-template-columns: 1fr; gap: 18px; }
-      .qv-stage { aspect-ratio: 1/1; }
-      .qv-thumb { flex-basis: 60px; width: 60px; height: 60px; }
       .order-num { font-size: 38px; }
     }
     @media (max-width: 600px) {
@@ -1103,18 +1290,22 @@
     <div class="qv-backdrop" data-qv-close></div>
     <div class="qv-panel" role="dialog" aria-modal="true" aria-label="Карточка товара">
       <button class="qv-close" id="qvClose" aria-label="Закрыть">×</button>
-      <div class="qv-grid">
-        <div class="qv-gallery">
-          <div class="qv-stage" id="qvStage">
-            <button class="qv-nav qv-prev" id="qvPrev" aria-label="Предыдущее фото">‹</button>
-            <div class="qv-stage-media" id="qvStageMedia"></div>
-            <button class="qv-nav qv-next" id="qvNext" aria-label="Следующее фото">›</button>
+      <div class="qv-scroll">
+        <div class="qv-layout">
+          <div class="qv-gallery">
+            <div class="qv-thumbs" id="qvThumbs"></div>
+            <div class="qv-stage" id="qvStage">
+              <button class="qv-nav qv-prev" id="qvPrev" aria-label="Предыдущее фото">‹</button>
+              <div class="qv-stage-media" id="qvStageMedia"></div>
+              <button class="qv-nav qv-next" id="qvNext" aria-label="Следующее фото">›</button>
+              <div class="qv-counter" id="qvCounter"></div>
+            </div>
           </div>
-          <div class="qv-thumbs" id="qvThumbs"></div>
-          <div class="qv-counter" id="qvCounter"></div>
+          <div class="qv-info" id="qvInfo"></div>
+          <div class="qv-buy" id="qvBuy"></div>
         </div>
-        <div class="qv-info" id="qvInfo"></div>
       </div>
+      <div class="qv-mobile-bar" id="qvMobileBar"></div>
     </div>
   </div>
 
@@ -1574,7 +1765,7 @@
       refreshQvActionIfOpen();
     }
 
-    /* ---------- Quick View ---------- */
+    /* ---------- Quick View (marketplace-style) ---------- */
     let qvProduct = null, qvImages = [], qvIndex = 0, qvTouchX = null, qvSelectedSize = null;
 
     function collectQvImages(p){
@@ -1638,28 +1829,38 @@
       let html = "";
       html += '<div class="qv-category">' + esc(p.category || "") + '</div>';
       html += '<h2 class="qv-name">' + esc(p.name || "") + '</h2>';
-      html += '<div class="qv-price">' + (p.oldPrice ? '<span class="qv-old">' + money(p.oldPrice) + '</span>' : '') + '<span class="qv-current">' + money(Number(p.price) || 0) + '</span></div>';
-      if(p.description) html += '<p class="qv-description">' + esc(p.description) + '</p>';
+
+      html += '<div class="qv-info-price">' +
+        '<div class="qv-info-price-current">' + money(Number(p.price) || 0) + '</div>' +
+        (p.oldPrice ? '<div class="qv-info-price-old">' + money(p.oldPrice) + '</div>' : '') +
+      '</div>';
+
       if(sizes.length){
         let shtml = "";
         for(let i = 0; i < sizes.length; i++){
           const s = sizes[i];
           shtml += '<button type="button" class="qv-size' + (s === qvSelectedSize ? ' active' : '') + '" data-qv-size="' + esc(s) + '">' + esc(s) + '</button>';
         }
-        html += '<div class="qv-block"><div class="qv-block-title">Размеры</div><div class="qv-sizes">' + shtml + '</div></div>';
+        html += '<div class="qv-block"><div class="qv-block-title">Размер</div><div class="qv-sizes">' + shtml + '</div></div>';
       }
-      if(p.color) html += '<div class="qv-attr"><span class="qv-attr-key">Цвет:</span> ' + esc(p.color) + '</div>';
-      if(p.fabric) html += '<div class="qv-attr"><span class="qv-attr-key">Состав:</span> ' + esc(p.fabric) + '</div>';
-      if(specs.length){
-        let sp = "";
-        for(let i = 0; i < specs.length; i++){
-          const s = specs[i];
-          if(!s) continue;
-          sp += '<div class="qv-spec"><span>' + esc(s.name || "") + '</span><span>' + esc(s.value || "") + '</span></div>';
-        }
-        html += '<div class="qv-block"><div class="qv-block-title">Характеристики</div><div class="qv-specs">' + sp + '</div></div>';
+
+      let specRows = "";
+      specRows += '<div class="qv-spec"><span class="name">Категория</span><span class="dots"></span><span class="value">' + esc(p.category || "—") + '</span></div>';
+      if(p.color) specRows += '<div class="qv-spec"><span class="name">Цвет</span><span class="dots"></span><span class="value">' + esc(p.color) + '</span></div>';
+      if(p.fabric) specRows += '<div class="qv-spec"><span class="name">Состав</span><span class="dots"></span><span class="value">' + esc(p.fabric) + '</span></div>';
+      if(sizes.length) specRows += '<div class="qv-spec"><span class="name">Размеры</span><span class="dots"></span><span class="value">' + esc(sizes.join(", ")) + '</span></div>';
+      for(let i = 0; i < specs.length; i++){
+        const s = specs[i];
+        if(!s) continue;
+        if(!s.name && !s.value) continue;
+        specRows += '<div class="qv-spec"><span class="name">' + esc(s.name || "") + '</span><span class="dots"></span><span class="value">' + esc(s.value || "") + '</span></div>';
       }
-      html += '<div id="qvAction"></div>';
+      html += '<div class="qv-block"><div class="qv-block-title">Характеристики</div><div class="qv-specs">' + specRows + '</div></div>';
+
+      if(p.description){
+        html += '<div class="qv-block"><div class="qv-block-title">Описание</div><p class="qv-description">' + esc(p.description) + '</p></div>';
+      }
+
       box.innerHTML = html;
       box.querySelectorAll("[data-qv-size]").forEach(b => {
         b.onclick = () => {
@@ -1668,12 +1869,66 @@
           updateQvAction();
         };
       });
+    }
+
+    function renderQvBuy(){
+      const p = qvProduct;
+      if(!p) return;
+      const box = document.getElementById("qvBuy");
+      if(!box) return;
+
+      let html = '<div class="qv-price-card">' +
+        '<div class="qv-price-current">' + money(Number(p.price) || 0) + '</div>' +
+        (p.oldPrice ? '<div class="qv-price-old">' + money(p.oldPrice) + '</div>' : '') +
+        '<div class="qv-stock">В наличии</div>' +
+      '</div>';
+      html += '<div class="qv-buttons">' +
+        '<div id="qvAction"></div>' +
+        '<button type="button" class="qv-buy-now" id="qvBuyNow">Купить сейчас</button>' +
+      '</div>';
+
+      box.innerHTML = html;
+
+      const buyNow = document.getElementById("qvBuyNow");
+      if(buyNow){
+        buyNow.onclick = (e) => {
+          e.stopPropagation();
+          const id = String(p.id);
+          const size = qvSelectedSize;
+          addToCart(id, size);
+          closeQuickView();
+          openCartDrawer();
+        };
+      }
+
+      updateQvAction();
+    }
+
+    function renderQvMobileBar(){
+      const p = qvProduct;
+      if(!p) return;
+      const box = document.getElementById("qvMobileBar");
+      if(!box) return;
+
+      let html = '<div class="qv-mobile-price">' +
+        '<div class="qv-mobile-price-current">' + money(Number(p.price) || 0) + '</div>' +
+        (p.oldPrice ? '<div class="qv-mobile-price-old">' + money(p.oldPrice) + '</div>' : '') +
+      '</div>' +
+      '<div class="qv-mobile-action" id="qvMobileAction"></div>';
+
+      box.innerHTML = html;
       updateQvAction();
     }
 
     function updateQvAction(){
-      const container = document.getElementById("qvAction");
-      if(!container || !qvProduct) return;
+      const containers = [];
+      const desktop = document.getElementById("qvAction");
+      if(desktop) containers.push(desktop);
+      const mobile = document.getElementById("qvMobileAction");
+      if(mobile) containers.push(mobile);
+
+      if(!containers.length || !qvProduct) return;
+
       const id = String(qvProduct.id);
       const size = qvSelectedSize;
       const key = cartKey(id, size);
@@ -1681,20 +1936,24 @@
       for(let i = 0; i < cart.length; i++){
         if(cartKey(cart[i].id, cart[i].size) === key){ qty = cart[i].qty; break; }
       }
-      if(qty > 0){
-        container.innerHTML = '<div class="qty-control qty-control-lg">' +
-          '<button type="button" class="qty-btn" data-qv-minus="1">−</button>' +
-          '<span class="qty-num">' + qty + '</span>' +
-          '<button type="button" class="qty-btn" data-qv-plus="1">+</button>' +
-        '</div>';
-        const minus = container.querySelector("[data-qv-minus]");
-        const plus = container.querySelector("[data-qv-plus]");
-        if(minus) minus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, -1); };
-        if(plus) plus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, 1); };
-      } else {
-        container.innerHTML = '<button class="qv-add" id="qvAdd">Добавить в корзину</button>';
-        const add = container.querySelector("#qvAdd");
-        if(add) add.onclick = (e) => { e.stopPropagation(); addToCart(id, size); };
+
+      for(let i = 0; i < containers.length; i++){
+        const container = containers[i];
+        if(qty > 0){
+          container.innerHTML = '<div class="qty-control qty-control-lg">' +
+            '<button type="button" class="qty-btn" data-qv-minus="1">−</button>' +
+            '<span class="qty-num">' + qty + '</span>' +
+            '<button type="button" class="qty-btn" data-qv-plus="1">+</button>' +
+          '</div>';
+          const minus = container.querySelector("[data-qv-minus]");
+          const plus = container.querySelector("[data-qv-plus]");
+          if(minus) minus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, -1); };
+          if(plus) plus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, 1); };
+        } else {
+          container.innerHTML = '<button type="button" class="qv-add">Добавить в корзину</button>';
+          const add = container.querySelector(".qv-add");
+          if(add) add.onclick = (e) => { e.stopPropagation(); addToCart(id, size); };
+        }
       }
     }
 
@@ -1712,8 +1971,15 @@
       qvSelectedSize = (p.sizes && p.sizes.length) ? p.sizes[0] : null;
       renderQvGallery();
       renderQvInfo();
+      renderQvBuy();
+      renderQvMobileBar();
       const qv = document.getElementById("quickView");
-      if(qv){ qv.classList.add("open"); qv.setAttribute("aria-hidden", "false"); }
+      if(qv){
+        qv.classList.add("open");
+        qv.setAttribute("aria-hidden", "false");
+        const scroller = qv.querySelector(".qv-scroll");
+        if(scroller) scroller.scrollTop = 0;
+      }
       document.body.style.overflow = "hidden";
     }
     window.openQuickView = openQuickView;
@@ -1835,6 +2101,16 @@
           if(!b) return;
           qvIndex = Number(b.dataset.qvThumb) || 0;
           renderQvGallery();
+        });
+        qvThumbsEl.addEventListener("pointerover", e => {
+          if(e.pointerType !== "mouse") return;
+          const b = e.target.closest("[data-qv-thumb]");
+          if(!b) return;
+          const idx = Number(b.dataset.qvThumb);
+          if(Number.isFinite(idx) && idx !== qvIndex){
+            qvIndex = idx;
+            renderQvGallery();
+          }
         });
       }
 
