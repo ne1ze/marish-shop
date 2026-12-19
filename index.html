@@ -635,6 +635,8 @@
     .profile-actions .secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
     #accountStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
     #adminPanelLink { margin-top: 12px; }
+    .profile-edit { margin-top: 16px; border-top: 1px solid var(--accent-border); padding-top: 14px; }
+    #profileSaveStatus, #completeStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
     .hint { color: var(--text-secondary); font-size: 10px; line-height: 1.6; margin-top: 10px; letter-spacing: .02em; }
     .empty { color: var(--text-secondary); text-align: center; padding: 35px 10px; font-size: 13px; }
 
@@ -1277,12 +1279,37 @@
           <button class="secondary" id="accountLogout">Выйти из аккаунта</button>
           <button id="accountClose">Закрыть</button>
         </div>
+        <div class="profile-edit" id="profileEditBlock">
+          <label for="profileName">Ваше имя</label>
+          <input id="profileName" type="text" placeholder="Ваше имя" autocomplete="name">
+          <label for="profilePhone">Номер телефона</label>
+          <input id="profilePhone" type="tel" placeholder="+7 (999) 000-00-00" autocomplete="tel">
+          <div class="profile-actions">
+            <button id="profileSaveBtn">Сохранить имя и телефон</button>
+          </div>
+          <p id="profileSaveStatus" aria-live="polite"></p>
+        </div>
         <div class="my-orders">
           <h4>Мои заказы</h4>
           <div id="myOrdersList"><div class="my-order-empty">Заказов пока нет</div></div>
         </div>
       </section>
       <p id="accountStatus" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="profile-modal" id="completeProfileModal">
+    <div class="profile-card">
+      <h3>Завершите регистрацию</h3>
+      <p>Чтобы оформлять заказы и получать уведомления, укажите имя и номер телефона.</p>
+      <label for="completeName">Ваше имя *</label>
+      <input id="completeName" type="text" placeholder="Ваше имя" autocomplete="name">
+      <label for="completePhone">Номер телефона *</label>
+      <input id="completePhone" type="tel" placeholder="+7 (999) 000-00-00" autocomplete="tel">
+      <div class="profile-actions">
+        <button id="completeSaveBtn">Сохранить</button>
+      </div>
+      <p id="completeStatus" aria-live="polite"></p>
     </div>
   </div>
 
@@ -1362,6 +1389,7 @@
     let currentUser = null;
     let currentOrderDocId = null;
     let myOrdersUnsub = null;
+    let currentUserProfile = { name: "", phone: "" };
 
     let extraCategories = [];
     let productCategories = [];
@@ -2004,6 +2032,137 @@
       if(overlayEl) overlayEl.classList.remove("open");
     }
 
+    /* ---------- профиль: загрузка/сохранение имени и телефона ---------- */
+    async function loadUserProfile(uid){
+      try{
+        const snap = await getDoc(doc(db, "users", uid));
+        if(snap.exists()){
+          const data = snap.data() || {};
+          currentUserProfile = {
+            name: data.name ? String(data.name) : "",
+            phone: data.phone ? String(data.phone) : ""
+          };
+        } else {
+          currentUserProfile = { name: "", phone: "" };
+        }
+      }catch(e){
+        console.warn("Не удалось загрузить профиль:", e);
+        currentUserProfile = { name: "", phone: "" };
+      }
+      try{
+        if(currentUserProfile.name || currentUserProfile.phone){
+          let saved = {};
+          try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
+          if(currentUserProfile.name) saved.name = currentUserProfile.name;
+          if(currentUserProfile.phone) saved.phone = currentUserProfile.phone;
+          localStorage.setItem("marishProfile", JSON.stringify(saved));
+        }
+      }catch(_){}
+      return currentUserProfile;
+    }
+
+    function fillProfileInputs(){
+      const nameEl = document.getElementById("profileName");
+      const phoneEl = document.getElementById("profilePhone");
+      if(nameEl) nameEl.value = currentUserProfile.name || "";
+      if(phoneEl) phoneEl.value = currentUserProfile.phone || "";
+    }
+
+    function maybeShowCompleteProfile(){
+      const modal = document.getElementById("completeProfileModal");
+      if(!modal) return;
+      if(!currentUser){ modal.classList.remove("open"); return; }
+      const need = !currentUserProfile.name || !currentUserProfile.phone;
+      if(need){
+        const nameEl = document.getElementById("completeName");
+        const phoneEl = document.getElementById("completePhone");
+        if(nameEl && !nameEl.value){
+          let savedName = currentUserProfile.name || "";
+          if(!savedName){ try{ const lp = JSON.parse(localStorage.getItem("marishProfile") || "{}"); if(lp.name) savedName = lp.name; }catch(_){} }
+          nameEl.value = savedName;
+        }
+        if(phoneEl && !phoneEl.value){
+          let savedPhone = currentUserProfile.phone || "";
+          if(!savedPhone){ try{ const lp = JSON.parse(localStorage.getItem("marishProfile") || "{}"); if(lp.phone) savedPhone = lp.phone; }catch(_){} }
+          phoneEl.value = savedPhone;
+        }
+        modal.classList.add("open");
+        const st = document.getElementById("completeStatus");
+        if(st) st.textContent = "";
+      } else {
+        modal.classList.remove("open");
+      }
+    }
+
+    async function saveCompleteProfile(){
+      if(!currentUser) return;
+      const nameEl = document.getElementById("completeName");
+      const phoneEl = document.getElementById("completePhone");
+      const statusEl = document.getElementById("completeStatus");
+      const nameVal = nameEl ? nameEl.value.trim() : "";
+      const phoneVal = phoneEl ? phoneEl.value.trim() : "";
+      if(!nameVal || !phoneVal){
+        if(statusEl) statusEl.textContent = "Пожалуйста, заполните имя и телефон.";
+        return;
+      }
+      if(statusEl) statusEl.textContent = "Сохраняем…";
+      try{
+        await setDoc(doc(db, "users", currentUser.uid), {
+          name: nameVal,
+          phone: phoneVal,
+          email: currentUser.email || "",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        currentUserProfile = { name: nameVal, phone: phoneVal };
+        try{
+          let saved = {};
+          try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
+          saved.name = nameVal;
+          saved.phone = phoneVal;
+          localStorage.setItem("marishProfile", JSON.stringify(saved));
+        }catch(_){}
+        fillProfileInputs();
+        if(statusEl) statusEl.textContent = "Сохранено.";
+        const modal = document.getElementById("completeProfileModal");
+        if(modal) modal.classList.remove("open");
+      }catch(e){
+        if(statusEl) statusEl.textContent = "Не удалось сохранить: " + e.message;
+      }
+    }
+
+    async function saveProfileEdit(){
+      if(!currentUser) return;
+      const nameEl = document.getElementById("profileName");
+      const phoneEl = document.getElementById("profilePhone");
+      const statusEl = document.getElementById("profileSaveStatus");
+      const nameVal = nameEl ? nameEl.value.trim() : "";
+      const phoneVal = phoneEl ? phoneEl.value.trim() : "";
+      if(!nameVal || !phoneVal){
+        if(statusEl) statusEl.textContent = "Заполните имя и телефон.";
+        return;
+      }
+      if(statusEl) statusEl.textContent = "Сохраняем…";
+      try{
+        await setDoc(doc(db, "users", currentUser.uid), {
+          name: nameVal,
+          phone: phoneVal,
+          email: currentUser.email || "",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        currentUserProfile = { name: nameVal, phone: phoneVal };
+        try{
+          let saved = {};
+          try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
+          saved.name = nameVal;
+          saved.phone = phoneVal;
+          localStorage.setItem("marishProfile", JSON.stringify(saved));
+        }catch(_){}
+        if(statusEl) statusEl.textContent = "Сохранено.";
+      }catch(e){
+        if(statusEl) statusEl.textContent = "Не удалось сохранить: " + e.message;
+      }
+    }
+
     /* ---------- делегирование событий ---------- */
     function setupProductsDelegation(){
       const container = document.getElementById("products");
@@ -2159,6 +2318,11 @@
       if(accountCloseBtn) accountCloseBtn.addEventListener("click", closeProfile);
       if(profileModal) profileModal.addEventListener("click", e => { if(e.target === profileModal) closeProfile(); });
 
+      const completeSaveBtn = document.getElementById("completeSaveBtn");
+      if(completeSaveBtn) completeSaveBtn.addEventListener("click", saveCompleteProfile);
+      const profileSaveBtn = document.getElementById("profileSaveBtn");
+      if(profileSaveBtn) profileSaveBtn.addEventListener("click", saveProfileEdit);
+
       function authMessage(e){
         return ({
           "auth/invalid-email": "Проверь адрес электронной почты.",
@@ -2223,12 +2387,15 @@
       async function refreshAccount(user){
         currentUser = user || null;
         if(!user){
+          currentUserProfile = { name: "", phone: "" };
           if(accountSignedOut) accountSignedOut.style.display = "block";
           if(accountSignedIn) accountSignedIn.style.display = "none";
           if(adminPanelLink) adminPanelLink.style.display = "none";
           stopMyOrders();
           const profileBadge = document.getElementById("profileCount");
           if(profileBadge && profileBadge.classList) profileBadge.classList.remove("visible");
+          fillProfileInputs();
+          maybeShowCompleteProfile();
           return;
         }
         if(accountSignedOut) accountSignedOut.style.display = "none";
@@ -2250,6 +2417,9 @@
           if(roleEl) roleEl.textContent = "Не удалось проверить права доступа.";
           console.error("Admin role check:", e);
         }
+        await loadUserProfile(user.uid);
+        fillProfileInputs();
+        maybeShowCompleteProfile();
         startMyOrders(user.uid);
       }
       onAuthStateChanged(auth, user => { refreshAccount(user); });
@@ -2271,7 +2441,10 @@
           const pw = document.getElementById("accountPassword");
           const cred = await createUserWithEmailAndPassword(auth, em ? em.value.trim() : "", pw ? pw.value : "");
           await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, createdAt: serverTimestamp() }, { merge: true });
-          if(accountStatus) accountStatus.textContent = "Аккаунт создан.";
+          if(accountStatus) accountStatus.textContent = "Аккаунт создан. Заполните имя и телефон.";
+          await loadUserProfile(cred.user.uid);
+          fillProfileInputs();
+          maybeShowCompleteProfile();
         }catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
       });
       const accountLogoutBtn = document.getElementById("accountLogout");
@@ -2297,6 +2470,10 @@
       }
 
       async function processCheckout(){
+        if(currentUser && (!currentUserProfile.name || !currentUserProfile.phone)){
+          maybeShowCompleteProfile();
+          return;
+        }
         const items = [];
         for(let i = 0; i < cart.length; i++){
           const line = cart[i];
@@ -2311,7 +2488,11 @@
         const orderNumber = generateOrderNumber();
         const orderItems = items.map(p => ({ name: p.name, size: p.size || null, qty: p.qty, price: Number(p.price) || 0 }));
         let customer = {};
-        try{ customer = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){}
+        try{ customer = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ customer = {}; }
+        if(currentUser){
+          if(currentUserProfile.name) customer.name = currentUserProfile.name;
+          if(currentUserProfile.phone) customer.phone = currentUserProfile.phone;
+        }
         let ref;
         try{
           ref = await addDoc(collection(db, "orders"), {
