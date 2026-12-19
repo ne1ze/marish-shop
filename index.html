@@ -457,17 +457,98 @@
     .close:active { transform: rotate(90deg) scale(0.9); }
 
     .cart-items { flex: 1; overflow: auto; padding: 15px 0; }
-    .cart-row {
+
+    .cart-header-row {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--accent-border);
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .cart-check-all-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin: 0;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .cart-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--accent-border);
+      border-radius: 5px;
+      background: var(--bg-surface-light);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      margin: 0;
+    }
+    .cart-checkbox:hover { border-color: var(--accent); }
+    .cart-checkbox:checked { background: var(--accent); border-color: var(--accent); }
+    .cart-checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #0F0E0D;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .cart-remove-selected {
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      min-height: 32px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .cart-remove-selected:hover { color: var(--accent); border-color: var(--accent); }
+
+    .cart-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
       border-bottom: 1px solid var(--accent-border);
       padding: 13px 0;
       font-size: 13px;
     }
+    .cart-row > .cart-checkbox { margin-top: 32px; }
+    .cart-row-thumb {
+      width: 64px;
+      height: 84px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-surface-light);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cart-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cart-row-thumb-empty { border: 1px dashed var(--accent-border); }
     .cart-row-main { flex: 1; min-width: 0; }
-    .cart-row-name { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .cart-row-name {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
     .cart-row-size { color: var(--text-secondary); font-size: 11px; margin-top: 2px; }
+    .cart-row-price { color: var(--text-secondary); font-size: 11px; margin-top: 2px; }
     .cart-row-side { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .cart-row-total { font-weight: 600; font-size: 13px; color: var(--accent); }
     .remove {
@@ -1103,6 +1184,8 @@
     const PAYMENT_URL = "";
     const CART_KEY = "marish_cart_v1";
 
+    const BASE_CATEGORIES = ["Платья", "Костюмы", "Верхняя одежда", "Блузы и рубашки", "Юбки и брюки", "Аксессуары", "Другое"];
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
@@ -1114,6 +1197,9 @@
     let currentUser = null;
     let currentOrderDocId = null;
     let myOrdersUnsub = null;
+
+    let extraCategories = [];
+    let productCategories = [];
 
     const money = n => new Intl.NumberFormat("ru-RU").format(n) + " ₽";
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1132,6 +1218,36 @@
         if(String(products[i].id) === t) return products[i];
       }
       return null;
+    }
+
+    function allCategories(){
+      const result = [];
+      const seen = {};
+      function add(c){
+        const s = String(c == null ? "" : c).trim();
+        if(!s) return;
+        const k = s.toLowerCase();
+        if(seen[k]) return;
+        seen[k] = true;
+        result.push(s);
+      }
+      BASE_CATEGORIES.forEach(add);
+      extraCategories.forEach(add);
+      productCategories.forEach(add);
+      return result;
+    }
+
+    function renderFilters(){
+      const filtersEl = document.getElementById("filters");
+      if(!filtersEl) return;
+      const cats = allCategories();
+      let html = '<button class="filter' + (activeCategory === "Все" ? " active" : "") + '" data-category="Все">Все товары</button>';
+      for(let i = 0; i < cats.length; i++){
+        const c = cats[i];
+        const isActive = c === activeCategory;
+        html += '<button class="filter' + (isActive ? " active" : "") + '" data-category="' + esc(c) + '">' + esc(c) + '</button>';
+      }
+      filtersEl.innerHTML = html;
     }
 
     function normalizeProduct(p){
@@ -1179,7 +1295,8 @@
             price: Number(x.price) || 0,
             image: x.image ? String(x.image) : "",
             size: safeSize(x.size),
-            qty: qty
+            qty: qty,
+            selected: x.selected === false ? false : true
           });
         }
         return out;
@@ -1222,9 +1339,10 @@
       const idx = findLineIndex(id, s);
       if(idx >= 0){
         cart[idx].qty++;
+        cart[idx].selected = true;
       } else {
         const img = (p.images && p.images[0] && p.images[0].url) ? p.images[0].url : "";
-        cart.push({ id: String(id), name: p.name || "", price: Number(p.price) || 0, image: img, size: s, qty: 1 });
+        cart.push({ id: String(id), name: p.name || "", price: Number(p.price) || 0, image: img, size: s, qty: 1, selected: true });
       }
       saveCartToStorage();
       renderAll();
@@ -1245,6 +1363,33 @@
       for(let i = 0; i < cart.length; i++){ if(cartKey(cart[i].id, cart[i].size) === key){ idx = i; break; } }
       if(idx < 0) return;
       cart.splice(idx, 1);
+      saveCartToStorage();
+      renderAll();
+    }
+    function setLineSelected(key, val){
+      for(let i = 0; i < cart.length; i++){
+        if(cartKey(cart[i].id, cart[i].size) === key){
+          cart[i].selected = !!val;
+          saveCartToStorage();
+          renderCart();
+          return;
+        }
+      }
+    }
+    function setAllSelected(val){
+      for(let i = 0; i < cart.length; i++) cart[i].selected = !!val;
+      saveCartToStorage();
+      renderCart();
+    }
+    function removeSelected(){
+      const remaining = [];
+      let removed = false;
+      for(let i = 0; i < cart.length; i++){
+        if(cart[i].selected === false) remaining.push(cart[i]);
+        else removed = true;
+      }
+      if(!removed) return;
+      cart = remaining;
       saveCartToStorage();
       renderAll();
     }
@@ -1345,44 +1490,88 @@
       const countEl = document.getElementById("cartCount");
       const checkoutEl = document.getElementById("checkout");
       if(!listEl || !totalEl || !countEl || !checkoutEl) return;
-      let count = 0;
-      let total = 0;
+
+      let badgeCount = 0;
+      for(let i = 0; i < cart.length; i++) badgeCount += cart[i].qty;
+      countEl.textContent = badgeCount;
+      if(countEl.classList) countEl.classList.toggle("visible", badgeCount > 0);
+
       if(!cart.length){
         listEl.innerHTML = '<div class="empty">Корзина пока пуста</div>';
-      } else {
-        let html = "";
-        for(let i = 0; i < cart.length; i++){
-          const line = cart[i];
-          const p = getProductById(line.id);
-          const name = (p && p.name) ? p.name : (line.name || "Товар");
-          const price = p ? (Number(p.price) || 0) : (Number(line.price) || 0);
-          const key = cartKey(line.id, line.size);
-          const keyEsc = esc(key);
-          const sizeHtml = line.size ? '<div class="cart-row-size">Размер: ' + esc(line.size) + '</div>' : '';
-          html += '<div class="cart-row">' +
-            '<div class="cart-row-main">' +
-              '<div class="cart-row-name">' + esc(name) + '</div>' +
-              sizeHtml +
-              '<div class="qty-control qty-control-sm">' +
-                '<button type="button" class="qty-btn" data-cart-minus="' + keyEsc + '">−</button>' +
-                '<span class="qty-num">' + line.qty + '</span>' +
-                '<button type="button" class="qty-btn" data-cart-plus="' + keyEsc + '">+</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="cart-row-side">' +
-              '<div class="cart-row-total">' + money(price * line.qty) + '</div>' +
-              '<button type="button" class="remove" data-cart-remove="' + keyEsc + '">Убрать</button>' +
-            '</div>' +
-          '</div>';
-          count += line.qty;
-          total += price * line.qty;
-        }
-        listEl.innerHTML = html;
+        totalEl.textContent = money(0);
+        checkoutEl.disabled = true;
+        checkoutEl.textContent = "Оформить заказ";
+        return;
       }
-      countEl.textContent = count;
-      if(countEl.classList) countEl.classList.toggle("visible", count > 0);
-      totalEl.textContent = money(total);
-      checkoutEl.disabled = !cart.length;
+
+      let selectedCount = 0;
+      let selectedTotal = 0;
+      let allSelected = true;
+      for(let i = 0; i < cart.length; i++){
+        const line = cart[i];
+        const p = getProductById(line.id);
+        const price = p ? (Number(p.price) || 0) : (Number(line.price) || 0);
+        if(line.selected === false){
+          allSelected = false;
+        } else {
+          selectedCount += line.qty;
+          selectedTotal += price * line.qty;
+        }
+      }
+
+      let html = '<div class="cart-header-row">' +
+        '<label class="cart-check-all-label">' +
+          '<input type="checkbox" class="cart-checkbox" id="cartSelectAll"' + (allSelected ? ' checked' : '') + '>' +
+          '<span>Выбрать все</span>' +
+        '</label>' +
+        '<button type="button" class="cart-remove-selected" id="cartRemoveSelected">Удалить выбранные</button>' +
+      '</div>';
+
+      for(let i = 0; i < cart.length; i++){
+        const line = cart[i];
+        const p = getProductById(line.id);
+        const name = (p && p.name) ? p.name : (line.name || "Товар");
+        const price = p ? (Number(p.price) || 0) : (Number(line.price) || 0);
+        const imgUrl = (p && p.images && p.images[0] && p.images[0].url) ? p.images[0].url : (line.image || "");
+        const key = cartKey(line.id, line.size);
+        const keyEsc = esc(key);
+        const checked = line.selected !== false;
+        const sizeHtml = line.size ? '<div class="cart-row-size">Размер: ' + esc(line.size) + '</div>' : '';
+        let thumbHtml;
+        if(imgUrl){
+          thumbHtml = '<div class="cart-row-thumb" data-cart-open-qv="' + esc(String(line.id)) + '"><img src="' + esc(imgUrl) + '" alt="' + esc(name) + '"></div>';
+        } else {
+          thumbHtml = '<div class="cart-row-thumb cart-row-thumb-empty" data-cart-open-qv="' + esc(String(line.id)) + '"></div>';
+        }
+        html += '<div class="cart-row">' +
+          '<input type="checkbox" class="cart-checkbox" data-cart-check="' + keyEsc + '"' + (checked ? ' checked' : '') + '>' +
+          thumbHtml +
+          '<div class="cart-row-main">' +
+            '<div class="cart-row-name" data-cart-open-qv="' + esc(String(line.id)) + '">' + esc(name) + '</div>' +
+            sizeHtml +
+            '<div class="cart-row-price">' + money(price) + ' за шт.</div>' +
+            '<div class="qty-control qty-control-sm">' +
+              '<button type="button" class="qty-btn" data-cart-minus="' + keyEsc + '">−</button>' +
+              '<span class="qty-num">' + line.qty + '</span>' +
+              '<button type="button" class="qty-btn" data-cart-plus="' + keyEsc + '">+</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cart-row-side">' +
+            '<div class="cart-row-total">' + money(price * line.qty) + '</div>' +
+            '<button type="button" class="remove" data-cart-remove="' + keyEsc + '">Убрать</button>' +
+          '</div>' +
+        '</div>';
+      }
+      listEl.innerHTML = html;
+
+      totalEl.textContent = money(selectedTotal);
+      if(selectedCount > 0){
+        checkoutEl.disabled = false;
+        checkoutEl.textContent = "Оформить заказ (" + selectedCount + ")";
+      } else {
+        checkoutEl.disabled = true;
+        checkoutEl.textContent = "Оформить заказ";
+      }
     }
 
     function renderAll(){
@@ -1541,6 +1730,19 @@
       qvProduct = null; qvImages = []; qvIndex = 0; qvSelectedSize = null;
     }
 
+    function openCartDrawer(){
+      const drawerEl = document.getElementById("drawer");
+      const overlayEl = document.getElementById("overlay");
+      if(drawerEl) drawerEl.classList.add("open");
+      if(overlayEl) overlayEl.classList.add("open");
+    }
+    function closeCartDrawer(){
+      const drawerEl = document.getElementById("drawer");
+      const overlayEl = document.getElementById("overlay");
+      if(drawerEl) drawerEl.classList.remove("open");
+      if(overlayEl) overlayEl.classList.remove("open");
+    }
+
     function setupProductsDelegation(){
       const container = document.getElementById("products");
       if(!container) return;
@@ -1593,6 +1795,29 @@
           removeLineByKey(rmBtn.dataset.cartRemove);
           return;
         }
+        const openQv = e.target.closest("[data-cart-open-qv]");
+        if(openQv){
+          e.preventDefault();
+          closeCartDrawer();
+          openQuickView(openQv.dataset.cartOpenQv);
+          return;
+        }
+        if(e.target && e.target.id === "cartRemoveSelected"){
+          e.preventDefault();
+          removeSelected();
+          return;
+        }
+      });
+      listEl.addEventListener("change", e => {
+        const cb = e.target.closest("[data-cart-check]");
+        if(cb){
+          setLineSelected(cb.dataset.cartCheck, cb.checked);
+          return;
+        }
+        if(e.target && e.target.id === "cartSelectAll"){
+          setAllSelected(e.target.checked);
+          return;
+        }
       });
     }
 
@@ -1641,12 +1866,9 @@
       const openCartBtn = document.getElementById("openCart");
       const closeCartBtn = document.getElementById("closeCart");
       const overlayEl = document.getElementById("overlay");
-      const drawerEl = document.getElementById("drawer");
-      function openCart(){ if(drawerEl) drawerEl.classList.add("open"); if(overlayEl) overlayEl.classList.add("open"); }
-      function closeCart(){ if(drawerEl) drawerEl.classList.remove("open"); if(overlayEl) overlayEl.classList.remove("open"); }
-      if(openCartBtn) openCartBtn.addEventListener("click", openCart);
-      if(closeCartBtn) closeCartBtn.addEventListener("click", closeCart);
-      if(overlayEl) overlayEl.addEventListener("click", closeCart);
+      if(openCartBtn) openCartBtn.addEventListener("click", openCartDrawer);
+      if(closeCartBtn) closeCartBtn.addEventListener("click", closeCartDrawer);
+      if(overlayEl) overlayEl.addEventListener("click", closeCartDrawer);
 
       const profileModal = document.getElementById("profileModal");
       const accountStatus = document.getElementById("accountStatus");
@@ -1790,7 +2012,7 @@
         const btn = e.target.closest("button[data-category]");
         if(!btn) return;
         activeCategory = btn.dataset.category;
-        const all = document.querySelectorAll(".filter");
+        const all = filtersEl.querySelectorAll(".filter");
         for(let i = 0; i < all.length; i++){ all[i].classList.toggle("active", all[i] === btn); }
         renderProducts();
       });
@@ -1805,6 +2027,7 @@
         const items = [];
         for(let i = 0; i < cart.length; i++){
           const line = cart[i];
+          if(line.selected === false) continue;
           const p = getProductById(line.id);
           if(!p) continue;
           items.push(Object.assign({}, p, { qty: line.qty, size: line.size }));
@@ -1834,7 +2057,11 @@
           return;
         }
         currentOrderDocId = ref.id;
-        cart = [];
+        const remaining = [];
+        for(let i = 0; i < cart.length; i++){
+          if(cart[i].selected === false) remaining.push(cart[i]);
+        }
+        cart = remaining;
         saveCartToStorage();
         renderAll();
 
@@ -1891,7 +2118,12 @@
       }
 
       const checkoutBtn = document.getElementById("checkout");
-      if(checkoutBtn) checkoutBtn.addEventListener("click", () => { if(!cart.length) return; processCheckout(); });
+      if(checkoutBtn) checkoutBtn.addEventListener("click", () => {
+        let hasSelected = false;
+        for(let i = 0; i < cart.length; i++){ if(cart[i].selected !== false){ hasSelected = true; break; } }
+        if(!hasSelected) return;
+        processCheckout();
+      });
 
       const orderCloseBtn = document.getElementById("orderClose");
       if(orderCloseBtn) orderCloseBtn.addEventListener("click", () => {
@@ -1933,6 +2165,7 @@
     setupUiHandlers();
 
     cart = loadCartFromStorage();
+    renderFilters();
     renderAll();
 
     onSnapshot(
@@ -1940,6 +2173,11 @@
       snap => {
         products = snap.docs.map(d => normalizeProduct(Object.assign({id:d.id}, d.data())));
         productsLoaded = true;
+        productCategories = [];
+        for(let i = 0; i < products.length; i++){
+          if(products[i].category) productCategories.push(products[i].category);
+        }
+        renderFilters();
         syncCart();
         renderAll();
       },
@@ -1949,6 +2187,17 @@
         console.error(err);
       }
     );
+
+    onSnapshot(doc(db, "settings", "categories"), snap => {
+      if(snap.exists() && Array.isArray(snap.data().items)){
+        extraCategories = snap.data().items.map(x => String(x).trim()).filter(Boolean);
+      } else {
+        extraCategories = [];
+      }
+      renderFilters();
+    }, err => {
+      console.warn("Categories doc:", err);
+    });
   </script>
 </body>
 </html>
