@@ -28,8 +28,8 @@
                             color 0.22s ease;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg-main); color: var(--text-main); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body { margin: 0; background: var(--bg-main); color: var(--text-main); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; transition: var(--transition-tactile); }
     button:hover { transform: translateY(-1.5px); }
@@ -566,6 +566,54 @@
     .checkout:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 6px 18px var(--accent-glow); }
     .checkout:disabled { opacity: .45; cursor: not-allowed; }
 
+    .cart-payment-block {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      background: var(--bg-surface-light);
+    }
+    .cart-payment-block.visible { display: block; }
+    .cart-payment-title {
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .cart-payment-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 6px 0;
+      margin: 0;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .cart-payment-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: #C69C72;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .cart-balance-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .cart-balance-hint a {
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
     .profile-modal {
       position: fixed;
       z-index: 50;
@@ -575,6 +623,7 @@
       padding: 18px;
       background: rgba(15, 14, 13, 0.75);
       backdrop-filter: blur(4px);
+      overflow-x: hidden;
     }
     .profile-modal.open { display: grid; }
     .profile-card {
@@ -634,9 +683,21 @@
     .profile-actions .secondary { background: transparent; color: var(--text-main); border-color: var(--accent-border); }
     .profile-actions .secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
     #accountStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
-    #profileSaveStatus, #completeStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
+    #profileSaveStatus, #completeStatus, #topupStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
     .hint { color: var(--text-secondary); font-size: 10px; line-height: 1.6; margin-top: 10px; letter-spacing: .02em; }
     .empty { color: var(--text-secondary); text-align: center; padding: 35px 10px; font-size: 13px; }
+
+    .topup-requisites {
+      background: var(--bg-surface-light);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 6px;
+      white-space: pre-line;
+    }
 
     /* ================= WB ID style profile window ================= */
     .profile-window {
@@ -714,6 +775,7 @@
       grid-template-columns: 240px 1fr;
       flex: 1;
       min-height: 0;
+      min-width: 0;
     }
     .profile-sidebar {
       background: var(--bg-surface);
@@ -723,6 +785,7 @@
       flex-direction: column;
       gap: 4px;
       overflow-y: auto;
+      min-width: 0;
     }
     .profile-logo {
       font-family: var(--serif);
@@ -825,6 +888,7 @@
       padding: 22px 24px;
       overflow-y: auto;
       min-height: 0;
+      min-width: 0;
     }
     .profile-tab { display: none; }
     .profile-tab.active { display: block; }
@@ -865,6 +929,7 @@
       border-radius: 16px;
       padding: 18px;
       margin-bottom: 14px;
+      min-width: 0;
     }
     .profile-avatar {
       width: 60px;
@@ -889,6 +954,7 @@
       color: var(--text-main);
       margin-bottom: 4px;
       line-height: 1.2;
+      overflow-wrap: anywhere;
     }
     .profile-home-contact {
       font-size: 13px;
@@ -932,6 +998,7 @@
       width: 100%;
       transform: none;
       box-shadow: none;
+      min-width: 0;
     }
     .profile-tile:hover { border-color: var(--accent); transform: none; box-shadow: none; }
     .profile-tile:active { transform: translateY(2px) scaleX(1.045) scaleY(0.93); }
@@ -949,6 +1016,54 @@
       line-height: 1.3;
       overflow-wrap: anywhere;
     }
+
+    /* ================= Balance widget ================= */
+    .profile-balance-card {
+      border: 1px solid var(--accent-border);
+      background: var(--bg-surface-light);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .profile-balance-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .profile-balance-label {
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .profile-balance-value {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.05;
+    }
+    .profile-balance-btn {
+      align-self: flex-start;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .profile-balance-btn:hover { background: var(--accent); color: #0F0E0D; box-shadow: 0 6px 18px var(--accent-glow); }
+
     .profile-home-orders {
       border-top: 1px solid var(--accent-border);
       padding-top: 16px;
@@ -1011,7 +1126,7 @@
         border-radius: 0;
         border: none;
       }
-      #accountSignedOut { max-height: 100vh; max-height: 100dvh; }
+      #accountSignedOut { max-height: 100vh; max-height: 100dvh; padding: 16px; }
       .profile-close {
         width: 44px;
         height: 44px;
@@ -1022,6 +1137,7 @@
       .profile-layout {
         display: flex;
         flex-direction: column;
+        min-height: 0;
       }
       .profile-sidebar {
         flex-direction: row;
@@ -1029,21 +1145,25 @@
         border-right: none;
         border-bottom: 1px solid var(--accent-border);
         padding: 56px 10px 10px 10px;
-        gap: 6px;
+        gap: 8px;
         overflow: visible;
         flex-shrink: 0;
+        min-height: 0;
       }
       .profile-logo { display: none; }
       .profile-nav {
         flex-direction: row;
-        gap: 4px;
+        flex-wrap: nowrap;
+        gap: 8px;
         flex: 1;
         min-width: 0;
         overflow-x: auto;
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px;
+        padding-bottom: 6px;
+        scrollbar-width: none;
       }
+      .profile-nav::-webkit-scrollbar { display: none; }
       .profile-nav-item {
         flex-shrink: 0;
         white-space: nowrap;
@@ -1051,6 +1171,7 @@
         min-height: 36px;
         font-size: 12px;
         gap: 6px;
+        width: auto;
       }
       .profile-nav-item svg { width: 16px; height: 16px; }
       .profile-nav-logout {
@@ -1063,12 +1184,24 @@
         width: auto;
       }
       .profile-content {
-        padding: 16px;
+        padding: 14px;
         flex: 1;
         overflow-y: auto;
+        min-height: 0;
       }
-      .profile-home-tiles { grid-template-columns: 1fr; }
+      .profile-home-card { padding: 14px; gap: 12px; }
+      .profile-avatar { width: 48px; height: 48px; font-size: 20px; }
+      .profile-home-name { font-size: 17px; }
+      .profile-home-contact { font-size: 12px; }
+      .profile-home-tiles { grid-template-columns: 1fr; gap: 10px; }
+      .profile-tile { padding: 12px 14px; }
+      .profile-tile-value { font-size: 14px; }
+      .profile-balance-card { padding: 14px; }
+      .profile-balance-value { font-size: 26px; }
+      .profile-tab-title { font-size: 20px; }
+      .profile-card { padding: 20px; }
       input, textarea, select { font-size: 16px; }
+      .topup-requisites { font-size: 12px; padding: 12px; }
     }
 
     /* ================= Quick View (marketplace-style) ================= */
@@ -1413,7 +1546,6 @@
       }
     }
 
-    /* Order modal */
     .order-modal {
       position: fixed;
       z-index: 110;
@@ -1649,6 +1781,18 @@
     <div class="drawer-head"><h3>Твоя корзина</h3><button class="close" id="closeCart" aria-label="Закрыть">×</button></div>
     <div class="cart-items" id="cartItems"><div class="empty">Корзина пока пуста</div></div>
     <div class="cart-total"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
+    <div class="cart-payment-block" id="cartPaymentBlock">
+      <div class="cart-payment-title">Способ оплаты</div>
+      <label class="cart-payment-option">
+        <input type="radio" name="cartPayment" value="cash" checked>
+        <span>При получении / переводом</span>
+      </label>
+      <label class="cart-payment-option">
+        <input type="radio" name="cartPayment" value="balance" id="cartPaymentBalance">
+        <span>С внутреннего баланса (<span id="cartBalanceValue">0</span> ₽)</span>
+      </label>
+      <div class="cart-balance-hint" id="cartBalanceHint"></div>
+    </div>
     <button class="checkout" id="checkout" disabled>Оформить заказ</button>
     <div class="hint">После оформления заказ появится в личном кабинете со статусом «Оформляется».</div>
   </aside>
@@ -1729,6 +1873,13 @@
                   <div class="profile-tile-value" id="homeTileAddress">—</div>
                 </button>
               </div>
+              <div class="profile-balance-card">
+                <div class="profile-balance-head">
+                  <div class="profile-balance-label">Внутренний баланс</div>
+                  <div class="profile-balance-value" id="homeBalance">0 ₽</div>
+                </div>
+                <button type="button" class="profile-balance-btn" id="homeTopupBtn">Пополнить баланс</button>
+              </div>
               <div class="profile-home-orders">
                 <div class="profile-home-orders-title">Активные заказы</div>
                 <div id="homeOrdersList"><div class="my-order-empty">Активных заказов нет</div></div>
@@ -1769,6 +1920,23 @@
         <button id="completeSaveBtn">Сохранить</button>
       </div>
       <p id="completeStatus" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="profile-modal" id="topupModal">
+    <div class="profile-card">
+      <h3>Пополнение баланса</h3>
+      <p>Переведите нужную сумму на указанные реквизиты и отправьте заявку — баланс будет зачислен после проверки перевода.</p>
+      <div class="topup-requisites" id="topupRequisites"></div>
+      <label for="topupAmount">Сумма пополнения, ₽ (мин. 100)</label>
+      <input id="topupAmount" type="number" min="100" step="1" placeholder="500">
+      <label for="topupComment">Комментарий / Имя отправителя</label>
+      <input id="topupComment" type="text" placeholder="Например, Иван Петров">
+      <div class="profile-actions">
+        <button id="topupSubmitBtn">Я перевёл, отправить заявку</button>
+        <button class="secondary" id="topupCloseBtn">Отмена</button>
+      </div>
+      <p id="topupStatus" aria-live="polite"></p>
     </div>
   </div>
 
@@ -1820,7 +1988,7 @@
 
   <script type="module">
     import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,serverTimestamp,query,where,addDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,serverTimestamp,query,where,addDoc,updateDoc,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
@@ -1836,6 +2004,7 @@
     const PAYMENT_URL = "";
     const CART_KEY = "marish_cart_v1";
     const BASE_CATEGORIES = ["Платья", "Костюмы", "Верхняя одежда", "Блузы и рубашки", "Юбки и брюки", "Аксессуары", "Другое"];
+    const TOPUP_REQUISITES = "Перевод по СБП на номер +7 (emergency services) 000-00-00 (Сбер / Т-Банк). В комментарии укажите ваш телефон или имя.";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -1848,7 +2017,7 @@
     let currentUser = null;
     let currentOrderDocId = null;
     let myOrdersUnsub = null;
-    let currentUserProfile = { name: "", phone: "", address: "" };
+    let currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
 
     let extraCategories = [];
     let productCategories = [];
@@ -2007,6 +2176,7 @@
       }
       saveCartToStorage();
       renderAll();
+      updateCartBalanceUI();
     }
     window.addToCart = addToCart;
 
@@ -2018,6 +2188,7 @@
       if(cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCartToStorage();
       renderAll();
+      updateCartBalanceUI();
     }
     function removeLineByKey(key){
       let idx = -1;
@@ -2026,6 +2197,7 @@
       cart.splice(idx, 1);
       saveCartToStorage();
       renderAll();
+      updateCartBalanceUI();
     }
     function setLineChecked(key, val){
       for(let i = 0; i < cart.length; i++){
@@ -2033,6 +2205,7 @@
           cart[i].checked = !!val;
           saveCartToStorage();
           renderCart();
+          updateCartBalanceUI();
           return;
         }
       }
@@ -2041,6 +2214,7 @@
       for(let i = 0; i < cart.length; i++) cart[i].checked = !!val;
       saveCartToStorage();
       renderCart();
+      updateCartBalanceUI();
     }
     function removeChecked(){
       const remaining = [];
@@ -2053,10 +2227,11 @@
       cart = remaining;
       saveCartToStorage();
       renderAll();
+      updateCartBalanceUI();
     }
     function incrementProduct(id){
       const idx = pickLineForProduct(id);
-      if(idx >= 0){ cart[idx].qty++; saveCartToStorage(); renderAll(); }
+      if(idx >= 0){ cart[idx].qty++; saveCartToStorage(); renderAll(); updateCartBalanceUI(); }
       else addToCart(id);
     }
     function decrementProduct(id){
@@ -2066,6 +2241,7 @@
       if(cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCartToStorage();
       renderAll();
+      updateCartBalanceUI();
     }
     function syncCart(){
       if(!productsLoaded) return;
@@ -2243,6 +2419,51 @@
       } else {
         checkoutEl.disabled = true;
         checkoutEl.textContent = "Оформить заказ";
+      }
+      updateCartBalanceUI();
+    }
+
+    function updateCartBalanceUI(){
+      const block = document.getElementById("cartPaymentBlock");
+      if(!block) return;
+      if(!currentUser){
+        block.classList.remove("visible");
+        return;
+      }
+      block.classList.add("visible");
+      const balValEl = document.getElementById("cartBalanceValue");
+      if(balValEl) balValEl.textContent = String(currentUserProfile.balance || 0);
+
+      let total = 0;
+      for(let i = 0; i < cart.length; i++){
+        if(cart[i].checked === false) continue;
+        const p = getProductById(cart[i].id);
+        const price = p ? (Number(p.price) || 0) : (Number(cart[i].price) || 0);
+        total += price * cart[i].qty;
+      }
+      const hintEl = document.getElementById("cartBalanceHint");
+      const balanceRadio = document.getElementById("cartPaymentBalance");
+      if(!hintEl || !balanceRadio) return;
+
+      if(balanceRadio.checked){
+        if((currentUserProfile.balance || 0) < total){
+          hintEl.innerHTML = 'Недостаточно средств на балансе. <a id="cartTopupLink" href="#">Пополнить баланс</a>';
+          const link = document.getElementById("cartTopupLink");
+          if(link){
+            link.onclick = (e) => {
+              e.preventDefault();
+              closeCartDrawer();
+              openProfile();
+              const homeNav = document.querySelector('[data-profile-tab="home"]');
+              if(homeNav) homeNav.click();
+              openTopupModal();
+            };
+          }
+        } else {
+          hintEl.textContent = "Достаточно средств для оплаты с баланса.";
+        }
+      } else {
+        hintEl.textContent = "";
       }
     }
 
@@ -2483,6 +2704,7 @@
       const overlayEl = document.getElementById("overlay");
       if(drawerEl) drawerEl.classList.add("open");
       if(overlayEl) overlayEl.classList.add("open");
+      updateCartBalanceUI();
     }
     function closeCartDrawer(){
       const drawerEl = document.getElementById("drawer");
@@ -2491,7 +2713,7 @@
       if(overlayEl) overlayEl.classList.remove("open");
     }
 
-    /* ---------- профиль: загрузка/сохранение имени, телефона и адреса ---------- */
+    /* ---------- профиль: загрузка/сохранение имени, телефона, адреса, баланса ---------- */
     async function loadUserProfile(uid){
       try{
         const snap = await getDoc(doc(db, "users", uid));
@@ -2500,14 +2722,15 @@
           currentUserProfile = {
             name: data.name ? String(data.name) : "",
             phone: data.phone ? String(data.phone) : "",
-            address: data.address ? String(data.address) : ""
+            address: data.address ? String(data.address) : "",
+            balance: Number(data.balance) || 0
           };
         } else {
-          currentUserProfile = { name: "", phone: "", address: "" };
+          currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
         }
       }catch(e){
         console.warn("Не удалось загрузить профиль:", e);
-        currentUserProfile = { name: "", phone: "", address: "" };
+        currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
       }
       try{
         if(currentUserProfile.name || currentUserProfile.phone || currentUserProfile.address){
@@ -2535,6 +2758,7 @@
       const name = currentUserProfile.name || "";
       const phone = currentUserProfile.phone || "";
       const address = currentUserProfile.address || "";
+      const balance = Number(currentUserProfile.balance) || 0;
       const email = currentUser ? (currentUser.email || "") : "";
 
       const avatarEl = document.getElementById("homeAvatar");
@@ -2568,6 +2792,9 @@
 
       const tileAddressEl = document.getElementById("homeTileAddress");
       if(tileAddressEl) tileAddressEl.textContent = address || "Не указан";
+
+      const balanceEl = document.getElementById("homeBalance");
+      if(balanceEl) balanceEl.textContent = money(balance);
     }
 
     function resetProfileTabs(){
@@ -2678,6 +2905,60 @@
       }
     }
 
+    /* ---------- пополнение баланса ---------- */
+    function openTopupModal(){
+      const modal = document.getElementById("topupModal");
+      if(!modal) return;
+      const reqEl = document.getElementById("topupRequisites");
+      if(reqEl) reqEl.textContent = TOPUP_REQUISITES;
+      const amtEl = document.getElementById("topupAmount");
+      if(amtEl) amtEl.value = "";
+      const cmtEl = document.getElementById("topupComment");
+      if(cmtEl) cmtEl.value = "";
+      const st = document.getElementById("topupStatus");
+      if(st) st.textContent = "";
+      modal.classList.add("open");
+    }
+    function closeTopupModal(){
+      const modal = document.getElementById("topupModal");
+      if(modal) modal.classList.remove("open");
+    }
+
+    async function submitTopup(){
+      if(!currentUser){
+        const st = document.getElementById("topupStatus");
+        if(st) st.textContent = "Войдите в аккаунт, чтобы пополнить баланс.";
+        return;
+      }
+      const amtEl = document.getElementById("topupAmount");
+      const cmtEl = document.getElementById("topupComment");
+      const statusEl = document.getElementById("topupStatus");
+      const amount = amtEl ? Number(amtEl.value) : 0;
+      const comment = cmtEl ? cmtEl.value.trim() : "";
+      if(!amount || !Number.isFinite(amount) || amount < 100){
+        if(statusEl) statusEl.textContent = "Минимальная сумма пополнения — 100 ₽.";
+        return;
+      }
+      if(statusEl) statusEl.textContent = "Отправляем заявку…";
+      try{
+        await addDoc(collection(db, "topups"), {
+          userId: currentUser.uid,
+          userName: currentUserProfile.name || "",
+          userPhone: currentUserProfile.phone || "",
+          userEmail: currentUser.email || "",
+          amount: amount,
+          comment: comment,
+          status: "Ожидает проверки",
+          createdAt: serverTimestamp()
+        });
+        if(statusEl) statusEl.textContent = "Заявка на пополнение отправлена. Баланс обновится после проверки перевода.";
+        if(amtEl) amtEl.value = "";
+        if(cmtEl) cmtEl.value = "";
+      }catch(e){
+        if(statusEl) statusEl.textContent = "Не удалось отправить заявку: " + e.message;
+      }
+    }
+
     /* ---------- рендер карточки заказа ---------- */
     function formatOrderDate(o){
       try{
@@ -2692,7 +2973,7 @@
     function renderOrderCardHtml(o, compact){
       const st = o.status || "Оформляется";
       let cls = "";
-      if(st === "Оплачен" || st === "Собирается" || st === "В пути" || st === "Приехал" || st === "Выдан") cls = "st-paid";
+      if(st === "Оплачен" || st === "Собирается" || st === "В пути" || st === "Приехал" || st === "Выдан" || st === "Оплачен (баланс)") cls = "st-paid";
       else if(st === "Отменён") cls = "st-cancel";
       const total = Number(o.total) || 0;
       let itemsCount = 0;
@@ -2896,6 +3177,19 @@
       const profileSaveBtn = document.getElementById("profileSaveBtn");
       if(profileSaveBtn) profileSaveBtn.addEventListener("click", saveProfileEdit);
 
+      const homeTopupBtn = document.getElementById("homeTopupBtn");
+      if(homeTopupBtn) homeTopupBtn.addEventListener("click", openTopupModal);
+      const topupSubmitBtn = document.getElementById("topupSubmitBtn");
+      if(topupSubmitBtn) topupSubmitBtn.addEventListener("click", submitTopup);
+      const topupCloseBtn = document.getElementById("topupCloseBtn");
+      if(topupCloseBtn) topupCloseBtn.addEventListener("click", closeTopupModal);
+      const topupModal = document.getElementById("topupModal");
+      if(topupModal) topupModal.addEventListener("click", e => { if(e.target === topupModal) closeTopupModal(); });
+
+      document.querySelectorAll('input[name="cartPayment"]').forEach(r => {
+        r.addEventListener("change", () => { updateCartBalanceUI(); });
+      });
+
       function authMessage(e){
         return ({
           "auth/invalid-email": "Проверь адрес электронной почты.",
@@ -2969,7 +3263,7 @@
       async function refreshAccount(user){
         currentUser = user || null;
         if(!user){
-          currentUserProfile = { name: "", phone: "", address: "" };
+          currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
           if(accountSignedOut) accountSignedOut.style.display = "block";
           if(accountSignedIn) accountSignedIn.style.display = "none";
           if(adminPanelLink) adminPanelLink.style.display = "none";
@@ -2981,6 +3275,7 @@
           fillProfileInputs();
           updateHomeTab();
           maybeShowCompleteProfile();
+          updateCartBalanceUI();
           return;
         }
         if(accountSignedOut) accountSignedOut.style.display = "none";
@@ -3002,6 +3297,7 @@
         updateHomeTab();
         maybeShowCompleteProfile();
         startMyOrders(user.uid);
+        updateCartBalanceUI();
       }
       onAuthStateChanged(auth, user => { refreshAccount(user); });
 
@@ -3021,7 +3317,7 @@
           const em = document.getElementById("accountEmail");
           const pw = document.getElementById("accountPassword");
           const cred = await createUserWithEmailAndPassword(auth, em ? em.value.trim() : "", pw ? pw.value : "");
-          await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, createdAt: serverTimestamp() }, { merge: true });
+          await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, balance: 0, createdAt: serverTimestamp() }, { merge: true });
           if(accountStatus) accountStatus.textContent = "Аккаунт создан. Заполните имя и телефон.";
           await loadUserProfile(cred.user.uid);
           fillProfileInputs();
@@ -3067,6 +3363,31 @@
         if(!items.length) return;
         let total = 0;
         for(let i = 0; i < items.length; i++) total += (Number(items[i].price) || 0) * items[i].qty;
+
+        let paymentMethod = "cash";
+        const balanceRadio = document.getElementById("cartPaymentBalance");
+        if(balanceRadio && balanceRadio.checked) paymentMethod = "balance";
+
+        if(paymentMethod === "balance"){
+          if(!currentUser){
+            alert("Оплата с баланса доступна только для авторизованных пользователей.");
+            return;
+          }
+          if((currentUserProfile.balance || 0) < total){
+            alert("Недостаточно средств на балансе. Пополните баланс или выберите другой способ оплаты.");
+            updateCartBalanceUI();
+            return;
+          }
+          try{
+            await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(-total) });
+            currentUserProfile.balance = (currentUserProfile.balance || 0) - total;
+            updateHomeTab();
+          }catch(e){
+            alert("Не удалось списать с баланса: " + e.message);
+            return;
+          }
+        }
+
         const orderNumber = generateOrderNumber();
         const orderItems = items.map(p => ({ name: p.name, size: p.size || null, qty: p.qty, price: Number(p.price) || 0 }));
         let customer = {};
@@ -3076,11 +3397,15 @@
           if(currentUserProfile.phone) customer.phone = currentUserProfile.phone;
           if(currentUserProfile.address && !customer.comment) customer.comment = currentUserProfile.address;
         }
+
+        const orderStatus = paymentMethod === "balance" ? "Оплачен (баланс)" : "Оформляется";
+
         let ref;
         try{
           ref = await addDoc(collection(db, "orders"), {
             orderNumber: orderNumber,
-            status: "Оформляется",
+            status: orderStatus,
+            paymentMethod: paymentMethod,
             items: orderItems,
             total: total,
             customerName: customer.name || "",
@@ -3090,6 +3415,13 @@
             createdAt: serverTimestamp()
           });
         }catch(e){
+          if(paymentMethod === "balance" && currentUser){
+            try{
+              await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(total) });
+              currentUserProfile.balance = (currentUserProfile.balance || 0) + total;
+              updateHomeTab();
+            }catch(_){}
+          }
           alert("Не удалось сохранить заказ: " + e.message);
           return;
         }
@@ -3101,11 +3433,12 @@
         cart = remaining;
         saveCartToStorage();
         renderAll();
+        updateCartBalanceUI();
 
         const orderNumEl = document.getElementById("orderNum");
         const orderStatusEl = document.getElementById("orderStatus");
         if(orderNumEl) orderNumEl.textContent = orderNumber;
-        if(orderStatusEl) orderStatusEl.textContent = "Оформляется";
+        if(orderStatusEl) orderStatusEl.textContent = orderStatus;
         const itemsList = document.getElementById("orderItemsList");
         if(itemsList){
           let html = "";
@@ -3126,7 +3459,7 @@
         if(commentEl) commentEl.value = customer.comment || "";
         const payLink = document.getElementById("payOrderLink");
         if(payLink){
-          if(PAYMENT_URL){
+          if(PAYMENT_URL && paymentMethod !== "balance"){
             payLink.style.display = "";
             payLink.href = PAYMENT_URL + (PAYMENT_URL.includes("?") ? "&" : "?") + "amount=" + encodeURIComponent(total) + "&order=" + encodeURIComponent(orderNumber);
           } else {
