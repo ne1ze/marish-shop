@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MARISH — женская одежда. Каталог новинок и заказ на сайте.">
-  <title>MARISH — женская одежда</title>
+  <meta name="description" content="MARISH — магазин одежды. Каталог новинок и заказ на сайте.">
+  <title>MARISH — магазин одежды</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -122,45 +122,46 @@
       padding: 0 5px;
       line-height: 1;
       pointer-events: none;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .badge.visible { display: inline-flex; }
 
     .hero {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 58px 24px 48px;
+      padding: 70px 24px 56px;
       display: grid;
       grid-template-columns: 1.02fr .98fr;
-      gap: 42px;
+      gap: 48px;
       align-items: center;
     }
     .eyebrow {
       color: var(--accent);
       text-transform: uppercase;
-      letter-spacing: .22em;
+      letter-spacing: .24em;
       font-size: 10px;
       font-weight: 600;
     }
     h1 {
       font-family: var(--serif);
       font-weight: 400;
-      font-size: clamp(42px, 6vw, 76px);
-      line-height: 1.02;
-      margin: 19px 0 22px;
+      font-size: clamp(44px, 6.2vw, 80px);
+      line-height: 1.0;
+      margin: 20px 0 24px;
       color: var(--text-main);
-      letter-spacing: .01em;
+      letter-spacing: .015em;
     }
-    .hero p { color: var(--text-secondary); line-height: 1.8; max-width: 430px; font-size: 14px; }
+    .hero p { color: var(--text-secondary); line-height: 1.85; max-width: 440px; font-size: 15px; }
     .primary {
       display: inline-block;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: #0F0E0D;
       text-decoration: none;
-      padding: 15px 23px;
-      margin-top: 18px;
+      padding: 16px 26px;
+      margin-top: 22px;
       font-size: 11px;
-      letter-spacing: .14em;
+      letter-spacing: .16em;
       text-transform: uppercase;
       transition: var(--transition-tactile);
       border-radius: 999px;
@@ -174,7 +175,7 @@
     }
     .primary:active { transform: translateY(2px) scaleX(1.045) scaleY(0.93); }
     .hero-image {
-      min-height: 470px;
+      min-height: 480px;
       background: linear-gradient(135deg, #1E1B18 0%, #171513 100%);
       border: 1px solid var(--accent-border);
       position: relative;
@@ -187,15 +188,15 @@
     .hero-placeholder strong {
       display: block;
       font-family: var(--serif);
-      font-size: 44px;
+      font-size: 46px;
       font-weight: 500;
-      letter-spacing: .16em;
+      letter-spacing: .18em;
     }
     .hero-placeholder span {
       display: block;
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 10px;
-      letter-spacing: .22em;
+      letter-spacing: .24em;
       text-transform: uppercase;
       color: var(--text-secondary);
     }
@@ -301,8 +302,8 @@
       letter-spacing: .01em;
     }
     .product-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 8px; }
-    .price { font-size: 13px; font-weight: 600; color: var(--accent); }
-    .sizes { color: var(--text-secondary); font-size: 10px; }
+    .price { font-size: 13px; font-weight: 600; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+    .sizes { color: var(--text-secondary); font-size: 10px; font-variant-numeric: lining-nums tabular-nums; }
     .add {
       width: 100%;
       margin-top: auto;
@@ -331,7 +332,7 @@
       border: 1px solid var(--accent-border);
       border-radius: 8px;
     }
-    .old-price { color: var(--text-secondary); text-decoration: line-through; font-weight: normal; font-size: 11px; margin-right: 4px; }
+    .old-price { color: var(--text-secondary); text-decoration: line-through; font-weight: normal; font-size: 11px; margin-right: 4px; font-variant-numeric: lining-nums tabular-nums; }
     .product-extra { color: var(--text-secondary); font-size: 11px; margin-top: 4px; }
     .product-specs { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 11px; color: var(--text-secondary); }
 
@@ -362,7 +363,7 @@
       cursor: pointer;
     }
     .qty-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
-    .qty-num { font-size: 14px; font-weight: 600; flex: 1; text-align: center; color: var(--text-main); }
+    .qty-num { font-size: 14px; font-weight: 600; flex: 1; text-align: center; color: var(--text-main); font-variant-numeric: lining-nums tabular-nums; }
     .qty-control.qty-control-lg { margin-top: 0; }
     .qty-control.qty-control-lg .qty-btn { width: 46px; height: 46px; }
     .qty-control.qty-control-sm { padding: 4px; margin-top: 8px; }
@@ -530,9 +531,9 @@
       cursor: pointer;
     }
     .cart-row-size { color: var(--text-secondary); font-size: 11px; margin-top: 2px; }
-    .cart-row-price { color: var(--text-secondary); font-size: 11px; margin-top: 2px; }
+    .cart-row-price { color: var(--text-secondary); font-size: 11px; margin-top: 2px; font-variant-numeric: lining-nums tabular-nums; }
     .cart-row-side { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .cart-row-total { font-weight: 600; font-size: 13px; color: var(--accent); }
+    .cart-row-total { font-weight: 600; font-size: 13px; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
     .remove {
       border: 0;
       background: transparent;
@@ -551,7 +552,9 @@
       font-weight: 600;
       color: var(--text-main);
       font-size: 15px;
+      font-variant-numeric: lining-nums tabular-nums;
     }
+    .cart-total span { font-variant-numeric: lining-nums tabular-nums; }
     .checkout {
       border: 0;
       background: var(--accent);
@@ -565,54 +568,6 @@
     }
     .checkout:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 6px 18px var(--accent-glow); }
     .checkout:disabled { opacity: .45; cursor: not-allowed; }
-
-    .cart-payment-block {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      border: 1px solid var(--accent-border);
-      border-radius: 14px;
-      background: var(--bg-surface-light);
-    }
-    .cart-payment-block.visible { display: block; }
-    .cart-payment-title {
-      font-size: 11px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-    .cart-payment-option {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-main);
-      cursor: pointer;
-      padding: 6px 0;
-      margin: 0;
-      text-transform: none;
-      letter-spacing: normal;
-    }
-    .cart-payment-option input {
-      width: 16px;
-      height: 16px;
-      accent-color: #C69C72;
-      margin: 0;
-      flex-shrink: 0;
-    }
-    .cart-balance-hint {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-    .cart-balance-hint a {
-      color: var(--accent);
-      text-decoration: underline;
-      cursor: pointer;
-    }
 
     .profile-modal {
       position: fixed;
@@ -683,43 +638,9 @@
     .profile-actions .secondary { background: transparent; color: var(--text-main); border-color: var(--accent-border); }
     .profile-actions .secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
     #accountStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
-    #profileSaveStatus, #completeStatus, #topupStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
+    #profileSaveStatus, #completeStatus { min-height: 18px; overflow-wrap: anywhere; color: var(--accent); font-size: 12px; }
     .hint { color: var(--text-secondary); font-size: 10px; line-height: 1.6; margin-top: 10px; letter-spacing: .02em; }
     .empty { color: var(--text-secondary); text-align: center; padding: 35px 10px; font-size: 13px; }
-
-    .topup-requisites-row {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-      margin-bottom: 6px;
-    }
-    .topup-requisites {
-      flex: 1;
-      background: var(--bg-surface-light);
-      border: 1px solid var(--accent-border);
-      border-radius: 12px;
-      padding: 14px;
-      color: var(--text-main);
-      font-size: 13px;
-      line-height: 1.6;
-      white-space: pre-line;
-      min-width: 0;
-    }
-    .topup-copy-btn {
-      border: 1px solid var(--accent-border);
-      background: transparent;
-      color: var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .06em;
-      cursor: pointer;
-      flex-shrink: 0;
-      align-self: stretch;
-      white-space: nowrap;
-    }
-    .topup-copy-btn:hover { border-color: var(--accent); background: rgba(198, 156, 114, 0.08); }
 
     /* ================= WB ID style profile window ================= */
     .profile-window {
@@ -887,6 +808,7 @@
       justify-content: center;
       padding: 0 5px;
       line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .profile-nav-badge.visible { display: inline-flex; }
 
@@ -1023,54 +945,6 @@
       overflow-wrap: anywhere;
     }
 
-    /* ================= Balance widget ================= */
-    .profile-balance-card {
-      border: 1px solid var(--accent-border);
-      background: var(--bg-surface-light);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-    .profile-balance-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .profile-balance-label {
-      font-size: 11px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-    .profile-balance-value {
-      font-family: var(--serif);
-      font-size: 32px;
-      font-weight: 600;
-      color: var(--accent);
-      line-height: 1.05;
-    }
-    .profile-balance-btn {
-      align-self: flex-start;
-      border: 1px solid var(--accent);
-      background: transparent;
-      color: var(--accent);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 11px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      font-weight: 600;
-      cursor: pointer;
-      min-height: 40px;
-    }
-    .profile-balance-btn:hover { background: var(--accent); color: #0F0E0D; box-shadow: 0 6px 18px var(--accent-glow); }
-
     .profile-home-orders {
       border-top: 1px solid var(--accent-border);
       padding-top: 16px;
@@ -1083,7 +957,6 @@
       margin-bottom: 10px;
     }
 
-    /* ================= Profile footer ================= */
     .profile-footer {
       display: flex;
       justify-content: flex-end;
@@ -1119,7 +992,7 @@
       margin-bottom: 8px;
       font-size: 12px;
     }
-    .my-order-num { font-family: var(--serif); font-size: 16px; letter-spacing: .06em; color: var(--text-main); font-weight: 600; }
+    .my-order-num { font-family: var(--sans); font-size: 16px; letter-spacing: .06em; color: var(--text-main); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
     .my-order-status {
       display: inline-block;
       padding: 3px 9px;
@@ -1133,8 +1006,8 @@
     }
     .my-order-status.st-paid { background: rgba(52, 168, 112, 0.15); color: #6ED29C; }
     .my-order-status.st-cancel { background: rgba(224, 122, 95, 0.15); color: #E07A5F; }
-    .my-order-info { color: var(--text-secondary); margin-top: 4px; }
-    .my-order-total { margin-top: 6px; font-weight: 600; color: var(--accent); }
+    .my-order-info { color: var(--text-secondary); margin-top: 4px; font-variant-numeric: lining-nums tabular-nums; }
+    .my-order-total { margin-top: 6px; font-weight: 600; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
     .my-order-empty { color: var(--text-secondary); font-size: 12px; padding: 10px 0; }
     .my-order-items {
       margin-top: 8px;
@@ -1148,6 +1021,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 3px;
+      font-variant-numeric: lining-nums tabular-nums;
     }
 
     @media (max-width: 760px) {
@@ -1234,14 +1108,9 @@
       .profile-home-tiles { grid-template-columns: 1fr; gap: 10px; }
       .profile-tile { padding: 12px 14px; }
       .profile-tile-value { font-size: 14px; }
-      .profile-balance-card { padding: 14px; }
-      .profile-balance-value { font-size: 26px; }
       .profile-tab-title { font-size: 20px; }
       .profile-card { padding: 20px; }
       input, textarea, select { font-size: 16px; }
-      .topup-requisites { font-size: 12px; padding: 12px; }
-      .topup-requisites-row { flex-direction: column; }
-      .topup-copy-btn { align-self: flex-start; }
       .profile-footer {
         padding: 14px 0 0 0;
         margin-top: 16px;
@@ -1401,6 +1270,7 @@
       letter-spacing: .08em;
       z-index: 2;
       pointer-events: none;
+      font-variant-numeric: lining-nums tabular-nums;
     }
 
     .qv-info { min-width: 0; }
@@ -1463,17 +1333,19 @@
       text-align: center;
     }
     .qv-price-current {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 32px;
       font-weight: 600;
       color: var(--accent);
       line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .qv-price-old {
       color: var(--text-secondary);
       text-decoration: line-through;
       font-size: 14px;
       margin-top: 4px;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .qv-stock {
       color: #6ED29C;
@@ -1526,16 +1398,18 @@
     }
     .qv-mobile-price { display: flex; flex-direction: column; gap: 2px; }
     .qv-mobile-price-current {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 22px;
       font-weight: 600;
       color: var(--accent);
       line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .qv-mobile-price-old {
       color: var(--text-secondary);
       text-decoration: line-through;
       font-size: 12px;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .qv-mobile-action { flex: 1; max-width: 220px; }
     .qv-mobile-action .qv-add,
@@ -1586,16 +1460,18 @@
         margin: 0 0 16px;
       }
       .qv-info-price-current {
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-size: 28px;
         font-weight: 600;
         color: var(--accent);
         line-height: 1.1;
+        font-variant-numeric: lining-nums tabular-nums;
       }
       .qv-info-price-old {
         color: var(--text-secondary);
         text-decoration: line-through;
         font-size: 14px;
+        font-variant-numeric: lining-nums tabular-nums;
       }
     }
 
@@ -1623,13 +1499,14 @@
     .order-card h3 { font-family: var(--serif); font-size: 26px; font-weight: 600; margin: 0 0 6px; color: var(--text-main); }
     .order-card p { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
     .order-num {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 44px;
-      letter-spacing: .1em;
+      letter-spacing: .08em;
       text-align: center;
       margin: 14px 0;
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .order-status-label {
       display: inline-block;
@@ -1665,8 +1542,8 @@
     .order-card input:focus, .order-card textarea:focus { border-color: var(--accent); outline: none; }
     .order-card textarea { resize: vertical; min-height: 70px; }
     .order-items-list { border-top: 1px dashed var(--accent-border); margin-top: 12px; padding-top: 12px; font-size: 13px; color: var(--text-main); }
-    .order-items-list .item { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
-    .order-total { margin-top: 10px; font-weight: 600; text-align: right; font-size: 15px; color: var(--accent); }
+    .order-items-list .item { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-variant-numeric: lining-nums tabular-nums; }
+    .order-total { margin-top: 10px; font-weight: 600; text-align: right; font-size: 15px; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
     .order-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
     .order-btns button, .order-btns a {
       width: 100%;
@@ -1757,10 +1634,44 @@
       .section-head { align-items: start; flex-direction: column; }
       .product-name { font-size: 16px; }
     }
+
+    /* Uniform tabular numerals for order IDs, prices, dates and counters */
+    .order-num,
+    .my-order-num,
+    .my-order-total,
+    .my-order-info,
+    .my-order-item,
+    .price,
+    .old-price,
+    .sizes,
+    .qty-num,
+    .cart-total,
+    .cart-total span,
+    .cart-row-total,
+    .cart-row-price,
+    .order-total,
+    .order-items-list .item,
+    .qv-price-current,
+    .qv-price-old,
+    .qv-current,
+    .qv-old,
+    .qv-info-price-current,
+    .qv-info-price-old,
+    .qv-mobile-price-current,
+    .qv-mobile-price-old,
+    .qv-counter,
+    .qv-stock,
+    .order-date,
+    .cart-count,
+    .badge,
+    .profile-nav-badge {
+      font-family: 'Manrope', 'Inter', Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
   </style>
 </head>
 <body>
-  <div class="announcement">MARISH · ЖЕНСКАЯ ОДЕЖДА · ТПИГ</div>
+  <div class="announcement">MARISH · МАГАЗИН ОДЕЖДЫ · ТПИГ</div>
   <header>
     <nav class="nav">
       <a class="brand" href="#">MARISH</a>
@@ -1794,7 +1705,7 @@
       <div>
         <div class="eyebrow">Новая коллекция</div>
         <h1>Одежда,<br>в которой<br>ты — это ты.</h1>
-        <p>Выбирай понравившиеся вещи в каталоге MARISH. Добавляй их в корзину и оформляй заказ прямо на сайте.</p>
+        <p>Одежда и аксессуары для всей семьи в каталоге MARISH. Добавляй понравившиеся вещи в корзину и оформляй заказ прямо на сайте.</p>
         <a class="primary" href="#catalog">Смотреть каталог</a>
       </div>
       <div class="hero-image">
@@ -1824,7 +1735,7 @@
 
   <footer id="contacts">
     <div class="footer-inner">
-      <div><a class="brand" href="#">MARISH</a><p>Женская одежда · Тпиг<br>Заказы оформляются на сайте</p></div>
+      <div><a class="brand" href="#">MARISH</a><p>Одежда и аксессуары · Тпиг<br>Заказы оформляются на сайте</p></div>
       <a class="footer-link" href="#catalog">Вернуться к каталогу ↑</a>
     </div>
   </footer>
@@ -1834,20 +1745,8 @@
     <div class="drawer-head"><h3>Твоя корзина</h3><button class="close" id="closeCart" aria-label="Закрыть">×</button></div>
     <div class="cart-items" id="cartItems"><div class="empty">Корзина пока пуста</div></div>
     <div class="cart-total"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
-    <div class="cart-payment-block" id="cartPaymentBlock">
-      <div class="cart-payment-title">Способ оплаты</div>
-      <label class="cart-payment-option">
-        <input type="radio" name="cartPayment" value="cash" checked>
-        <span>При получении</span>
-      </label>
-      <label class="cart-payment-option">
-        <input type="radio" name="cartPayment" value="balance" id="cartPaymentBalance">
-        <span>С внутреннего баланса (<span id="cartBalanceValue">0</span> ₽)</span>
-      </label>
-      <div class="cart-balance-hint" id="cartBalanceHint"></div>
-    </div>
     <button class="checkout" id="checkout" disabled>Оформить заказ</button>
-    <div class="hint">После оформления заказ появится в личном кабинете со статусом «Оформляется».</div>
+    <div class="hint">Оплата наличными при получении. После оформления заказ появится в личном кабинете со статусом «Оформляется».</div>
   </aside>
 
   <div class="profile-modal" id="profileModal">
@@ -1925,13 +1824,6 @@
                   <div class="profile-tile-value" id="homeTileAddress">—</div>
                 </button>
               </div>
-              <div class="profile-balance-card">
-                <div class="profile-balance-head">
-                  <div class="profile-balance-label">Внутренний баланс</div>
-                  <div class="profile-balance-value" id="homeBalance">0 ₽</div>
-                </div>
-                <button type="button" class="profile-balance-btn" id="homeTopupBtn">Пополнить баланс</button>
-              </div>
               <div class="profile-home-orders">
                 <div class="profile-home-orders-title">Активные заказы</div>
                 <div id="homeOrdersList"><div class="my-order-empty">Активных заказов нет</div></div>
@@ -1978,26 +1870,6 @@
     </div>
   </div>
 
-  <div class="profile-modal" id="topupModal">
-    <div class="profile-card">
-      <h3>Пополнение баланса</h3>
-      <p>Переведите нужную сумму на указанные реквизиты и нажмите кнопку — сумма сразу зачислится на ваш баланс. Мы сохраним лог перевода для проверки.</p>
-      <div class="topup-requisites-row">
-        <div class="topup-requisites" id="topupRequisites"></div>
-        <button type="button" class="topup-copy-btn" id="topupCopyBtn">Скопировать</button>
-      </div>
-      <label for="topupAmount">Сумма пополнения (₽)</label>
-      <input id="topupAmount" type="number" min="100" max="200000" step="1" placeholder="500">
-      <label for="topupComment">Имя отправителя / комментарий к переводу</label>
-      <input id="topupComment" type="text" placeholder="Например, Иван Петров">
-      <div class="profile-actions">
-        <button id="topupSubmitBtn">Я перевёл, зачислить на баланс</button>
-        <button class="secondary" id="topupCloseBtn">Отмена</button>
-      </div>
-      <p id="topupStatus" aria-live="polite"></p>
-    </div>
-  </div>
-
   <div class="quick-view" id="quickView" aria-hidden="true">
     <div class="qv-backdrop" data-qv-close></div>
     <div class="qv-panel" role="dialog" aria-modal="true" aria-label="Карточка товара">
@@ -2027,6 +1899,7 @@
       <p>Сохраните номер заказа — он понадобится для связи.</p>
       <div class="order-num" id="orderNum">—</div>
       <div style="text-align:center"><span class="order-status-label" id="orderStatus">Оформляется</span></div>
+      <div style="text-align:center;font-size:11px;color:var(--text-secondary);margin:6px 0 14px;letter-spacing:.04em">Оплата наличными при получении</div>
       <div class="order-items-list" id="orderItemsList"></div>
       <div class="order-total" id="orderTotal"></div>
       <label for="orderName">Имя</label>
@@ -2062,7 +1935,6 @@
     const PAYMENT_URL = "";
     const CART_KEY = "marish_cart_v1";
     const BASE_CATEGORIES = ["Платья", "Костюмы", "Верхняя одежда", "Блузы и рубашки", "Юбки и брюки", "Аксессуары", "Другое"];
-    const TOPUP_REQUISITES = "Перевод по СБП на номер телефона экстренной связи (Сбер / Т-Банк). Укажите в комментарии ваше имя или телефон.";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -2076,7 +1948,7 @@
     let currentOrderDocId = null;
     let myOrdersUnsub = null;
     let userProfileUnsub = null;
-    let currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
+    let currentUserProfile = { name: "", phone: "", address: "" };
 
     let extraCategories = [];
     let productCategories = [];
@@ -2235,7 +2107,6 @@
       }
       saveCartToStorage();
       renderAll();
-      updateCartBalanceUI();
     }
     window.addToCart = addToCart;
 
@@ -2247,7 +2118,6 @@
       if(cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCartToStorage();
       renderAll();
-      updateCartBalanceUI();
     }
     function removeLineByKey(key){
       let idx = -1;
@@ -2256,7 +2126,6 @@
       cart.splice(idx, 1);
       saveCartToStorage();
       renderAll();
-      updateCartBalanceUI();
     }
     function setLineChecked(key, val){
       for(let i = 0; i < cart.length; i++){
@@ -2264,7 +2133,6 @@
           cart[i].checked = !!val;
           saveCartToStorage();
           renderCart();
-          updateCartBalanceUI();
           return;
         }
       }
@@ -2273,7 +2141,6 @@
       for(let i = 0; i < cart.length; i++) cart[i].checked = !!val;
       saveCartToStorage();
       renderCart();
-      updateCartBalanceUI();
     }
     function removeChecked(){
       const remaining = [];
@@ -2286,11 +2153,10 @@
       cart = remaining;
       saveCartToStorage();
       renderAll();
-      updateCartBalanceUI();
     }
     function incrementProduct(id){
       const idx = pickLineForProduct(id);
-      if(idx >= 0){ cart[idx].qty++; saveCartToStorage(); renderAll(); updateCartBalanceUI(); }
+      if(idx >= 0){ cart[idx].qty++; saveCartToStorage(); renderAll(); }
       else addToCart(id);
     }
     function decrementProduct(id){
@@ -2300,7 +2166,6 @@
       if(cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCartToStorage();
       renderAll();
-      updateCartBalanceUI();
     }
     function syncCart(){
       if(!productsLoaded) return;
@@ -2478,51 +2343,6 @@
       } else {
         checkoutEl.disabled = true;
         checkoutEl.textContent = "Оформить заказ";
-      }
-      updateCartBalanceUI();
-    }
-
-    function updateCartBalanceUI(){
-      const block = document.getElementById("cartPaymentBlock");
-      if(!block) return;
-      if(!currentUser){
-        block.classList.remove("visible");
-        return;
-      }
-      block.classList.add("visible");
-      const balValEl = document.getElementById("cartBalanceValue");
-      if(balValEl) balValEl.textContent = String(currentUserProfile.balance || 0);
-
-      let total = 0;
-      for(let i = 0; i < cart.length; i++){
-        if(cart[i].checked === false) continue;
-        const p = getProductById(cart[i].id);
-        const price = p ? (Number(p.price) || 0) : (Number(cart[i].price) || 0);
-        total += price * cart[i].qty;
-      }
-      const hintEl = document.getElementById("cartBalanceHint");
-      const balanceRadio = document.getElementById("cartPaymentBalance");
-      if(!hintEl || !balanceRadio) return;
-
-      if(balanceRadio.checked){
-        if((currentUserProfile.balance || 0) < total){
-          hintEl.innerHTML = 'Недостаточно средств на балансе. <a id="cartTopupLink" href="#">Пополнить баланс</a>';
-          const link = document.getElementById("cartTopupLink");
-          if(link){
-            link.onclick = (e) => {
-              e.preventDefault();
-              closeCartDrawer();
-              openProfile();
-              const homeNav = document.querySelector('[data-profile-tab="home"]');
-              if(homeNav) homeNav.click();
-              openTopupModal();
-            };
-          }
-        } else {
-          hintEl.textContent = "Достаточно средств для оплаты с баланса.";
-        }
-      } else {
-        hintEl.textContent = "";
       }
     }
 
@@ -2763,7 +2583,6 @@
       const overlayEl = document.getElementById("overlay");
       if(drawerEl) drawerEl.classList.add("open");
       if(overlayEl) overlayEl.classList.add("open");
-      updateCartBalanceUI();
     }
     function closeCartDrawer(){
       const drawerEl = document.getElementById("drawer");
@@ -2772,7 +2591,7 @@
       if(overlayEl) overlayEl.classList.remove("open");
     }
 
-    /* ---------- real-time профиль пользователя (баланс, имя, телефон, адрес) ---------- */
+    /* ---------- real-time профиль пользователя (имя, телефон, адрес) ---------- */
     function stopUserProfileListener(){
       if(userProfileUnsub){ userProfileUnsub(); userProfileUnsub = null; }
     }
@@ -2785,11 +2604,10 @@
           currentUserProfile = {
             name: data.name ? String(data.name) : "",
             phone: data.phone ? String(data.phone) : "",
-            address: data.address ? String(data.address) : "",
-            balance: Number(data.balance) || 0
+            address: data.address ? String(data.address) : ""
           };
         } else {
-          currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
+          currentUserProfile = { name: "", phone: "", address: "" };
         }
         try{
           if(currentUserProfile.name || currentUserProfile.phone || currentUserProfile.address){
@@ -2803,7 +2621,6 @@
         }catch(_){}
         fillProfileInputs();
         updateHomeTab();
-        updateCartBalanceUI();
         maybeShowCompleteProfile();
       }, err => {
         console.warn("users listener error:", err);
@@ -2823,7 +2640,6 @@
       const name = currentUserProfile.name || "";
       const phone = currentUserProfile.phone || "";
       const address = currentUserProfile.address || "";
-      const balance = Number(currentUserProfile.balance) || 0;
       const email = currentUser ? (currentUser.email || "") : "";
 
       const avatarEl = document.getElementById("homeAvatar");
@@ -2857,9 +2673,6 @@
 
       const tileAddressEl = document.getElementById("homeTileAddress");
       if(tileAddressEl) tileAddressEl.textContent = address || "Не указан";
-
-      const balanceEl = document.getElementById("homeBalance");
-      if(balanceEl) balanceEl.textContent = money(balance);
     }
 
     function resetProfileTabs(){
@@ -2967,69 +2780,6 @@
         if(statusEl) statusEl.textContent = "Сохранено.";
       }catch(e){
         if(statusEl) statusEl.textContent = "Не удалось сохранить: " + e.message;
-      }
-    }
-
-    /* ---------- мгновенное пополнение баланса ---------- */
-    function openTopupModal(){
-      const modal = document.getElementById("topupModal");
-      if(!modal) return;
-      const reqEl = document.getElementById("topupRequisites");
-      if(reqEl) reqEl.textContent = TOPUP_REQUISITES;
-      const amtEl = document.getElementById("topupAmount");
-      if(amtEl) amtEl.value = "";
-      const cmtEl = document.getElementById("topupComment");
-      if(cmtEl) cmtEl.value = "";
-      const st = document.getElementById("topupStatus");
-      if(st) st.textContent = "";
-      modal.classList.add("open");
-    }
-    function closeTopupModal(){
-      const modal = document.getElementById("topupModal");
-      if(modal) modal.classList.remove("open");
-    }
-
-    async function submitTopup(){
-      if(!currentUser){
-        const st = document.getElementById("topupStatus");
-        if(st) st.textContent = "Войдите в аккаунт, чтобы пополнить баланс.";
-        return;
-      }
-      const amtEl = document.getElementById("topupAmount");
-      const cmtEl = document.getElementById("topupComment");
-      const statusEl = document.getElementById("topupStatus");
-      const amount = amtEl ? Number(amtEl.value) : 0;
-      const comment = cmtEl ? cmtEl.value.trim() : "";
-      if(!amount || !Number.isFinite(amount) || amount < 100){
-        if(statusEl) statusEl.textContent = "Минимальная сумма пополнения — 100 ₽.";
-        return;
-      }
-      if(amount > 200000){
-        if(statusEl) statusEl.textContent = "Максимальная сумма пополнения — 200 000 ₽.";
-        return;
-      }
-      if(statusEl) statusEl.textContent = "Зачисляем…";
-      try{
-        await setDoc(doc(db, "users", currentUser.uid), {
-          balance: increment(amount)
-        }, { merge: true });
-
-        await addDoc(collection(db, "topups"), {
-          userId: currentUser.uid,
-          userName: currentUserProfile.name || "",
-          userPhone: currentUserProfile.phone || "",
-          userEmail: currentUser.email || "",
-          amount: amount,
-          comment: comment,
-          status: "Зачислено (на проверке)",
-          createdAt: serverTimestamp()
-        });
-
-        if(statusEl) statusEl.textContent = amount + " ₽ зачислены на ваш баланс!";
-        if(amtEl) amtEl.value = "";
-        if(cmtEl) cmtEl.value = "";
-      }catch(e){
-        if(statusEl) statusEl.textContent = "Не удалось пополнить баланс: " + e.message;
       }
     }
 
@@ -3251,40 +3001,6 @@
       const profileSaveBtn = document.getElementById("profileSaveBtn");
       if(profileSaveBtn) profileSaveBtn.addEventListener("click", saveProfileEdit);
 
-      const homeTopupBtn = document.getElementById("homeTopupBtn");
-      if(homeTopupBtn) homeTopupBtn.addEventListener("click", openTopupModal);
-      const topupSubmitBtn = document.getElementById("topupSubmitBtn");
-      if(topupSubmitBtn) topupSubmitBtn.addEventListener("click", submitTopup);
-      const topupCloseBtn = document.getElementById("topupCloseBtn");
-      if(topupCloseBtn) topupCloseBtn.addEventListener("click", closeTopupModal);
-      const topupModalEl = document.getElementById("topupModal");
-      if(topupModalEl) topupModalEl.addEventListener("click", e => { if(e.target === topupModalEl) closeTopupModal(); });
-
-      const topupCopyBtn = document.getElementById("topupCopyBtn");
-      if(topupCopyBtn) topupCopyBtn.addEventListener("click", async () => {
-        try{
-          const m = TOPUP_REQUISITES.match(/\+?\d[\d\s\-()]{7,}\d/);
-          const text = m ? m[0] : TOPUP_REQUISITES;
-          if(navigator.clipboard && navigator.clipboard.writeText){
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-          }
-          const old = topupCopyBtn.textContent;
-          topupCopyBtn.textContent = "Скопировано ✓";
-          setTimeout(() => { topupCopyBtn.textContent = old; }, 1500);
-        }catch(e){ alert("Не удалось скопировать: " + e.message); }
-      });
-
-      document.querySelectorAll('input[name="cartPayment"]').forEach(r => {
-        r.addEventListener("change", () => { updateCartBalanceUI(); });
-      });
-
       function authMessage(e){
         return ({
           "auth/invalid-email": "Проверь адрес электронной почты.",
@@ -3358,7 +3074,7 @@
       async function refreshAccount(user){
         currentUser = user || null;
         if(!user){
-          currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
+          currentUserProfile = { name: "", phone: "", address: "" };
           stopUserProfileListener();
           if(accountSignedOut) accountSignedOut.style.display = "block";
           if(accountSignedIn) accountSignedIn.style.display = "none";
@@ -3371,7 +3087,6 @@
           fillProfileInputs();
           updateHomeTab();
           maybeShowCompleteProfile();
-          updateCartBalanceUI();
           return;
         }
         if(accountSignedOut) accountSignedOut.style.display = "none";
@@ -3390,7 +3105,6 @@
         }
         startUserProfileListener(user.uid);
         startMyOrders(user.uid);
-        updateCartBalanceUI();
       }
       onAuthStateChanged(auth, user => { refreshAccount(user); });
 
@@ -3410,7 +3124,7 @@
           const em = document.getElementById("accountEmail");
           const pw = document.getElementById("accountPassword");
           const cred = await createUserWithEmailAndPassword(auth, em ? em.value.trim() : "", pw ? pw.value : "");
-          await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, balance: 0, createdAt: serverTimestamp() }, { merge: true });
+          await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, createdAt: serverTimestamp() }, { merge: true });
           if(accountStatus) accountStatus.textContent = "Аккаунт создан. Заполните имя и телефон.";
         }catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
       });
@@ -3453,28 +3167,6 @@
         let total = 0;
         for(let i = 0; i < items.length; i++) total += (Number(items[i].price) || 0) * items[i].qty;
 
-        let paymentMethod = "cash";
-        const balanceRadio = document.getElementById("cartPaymentBalance");
-        if(balanceRadio && balanceRadio.checked) paymentMethod = "balance";
-
-        if(paymentMethod === "balance"){
-          if(!currentUser){
-            alert("Оплата с баланса доступна только для авторизованных пользователей.");
-            return;
-          }
-          if((currentUserProfile.balance || 0) < total){
-            alert("Недостаточно средств на балансе. Пополните баланс или выберите другой способ оплаты.");
-            updateCartBalanceUI();
-            return;
-          }
-          try{
-            await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(-total) });
-          }catch(e){
-            alert("Не удалось списать с баланса: " + e.message);
-            return;
-          }
-        }
-
         const orderNumber = generateOrderNumber();
         const orderItems = items.map(p => ({ name: p.name, size: p.size || null, qty: p.qty, price: Number(p.price) || 0 }));
         let customer = {};
@@ -3485,14 +3177,12 @@
           if(currentUserProfile.address && !customer.comment) customer.comment = currentUserProfile.address;
         }
 
-        const paymentMethodValue = paymentMethod === "balance" ? "Баланс (оплачено)" : "При получении";
-
         let ref;
         try{
           ref = await addDoc(collection(db, "orders"), {
             orderNumber: orderNumber,
             status: "Оформляется",
-            paymentMethod: paymentMethodValue,
+            paymentMethod: "Наличными при получении",
             items: orderItems,
             total: total,
             customerName: customer.name || "",
@@ -3502,11 +3192,6 @@
             createdAt: serverTimestamp()
           });
         }catch(e){
-          if(paymentMethod === "balance" && currentUser){
-            try{
-              await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(total) });
-            }catch(_){}
-          }
           alert("Не удалось сохранить заказ: " + e.message);
           return;
         }
@@ -3518,7 +3203,6 @@
         cart = remaining;
         saveCartToStorage();
         renderAll();
-        updateCartBalanceUI();
 
         const orderNumEl = document.getElementById("orderNum");
         const orderStatusEl = document.getElementById("orderStatus");
@@ -3544,7 +3228,7 @@
         if(commentEl) commentEl.value = customer.comment || "";
         const payLink = document.getElementById("payOrderLink");
         if(payLink){
-          if(PAYMENT_URL && paymentMethod !== "balance"){
+          if(PAYMENT_URL){
             payLink.style.display = "";
             payLink.href = PAYMENT_URL + (PAYMENT_URL.includes("?") ? "&" : "?") + "amount=" + encodeURIComponent(total) + "&order=" + encodeURIComponent(orderNumber);
           } else {
@@ -3552,7 +3236,7 @@
           }
         }
         const noteEl = document.getElementById("orderNote");
-        if(noteEl) noteEl.textContent = "Номер заказа: " + orderNumber + ". Он сохранён в личном кабинете (если вы вошли). Статус обновляется там же.";
+        if(noteEl) noteEl.textContent = "Номер заказа: " + orderNumber + ". Оплата наличными при получении. Заказ сохранён в личном кабинете (если вы вошли).";
         const modal = document.getElementById("orderModal");
         if(modal){ modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
         document.body.style.overflow = "hidden";
