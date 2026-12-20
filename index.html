@@ -84,6 +84,44 @@
     .navlinks a:hover { color: var(--accent); }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
+    /* Кнопка «АДМИН-ПАНЕЛЬ» в шапке */
+    .admin-header-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid #C69C72;
+      background: transparent;
+      color: #C69C72;
+      text-decoration: none;
+      padding: 0 14px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: var(--transition-tactile);
+      transform: none;
+    }
+    .admin-header-btn:hover {
+      background: rgba(198, 156, 114, 0.12);
+      color: #D8B28A;
+      border-color: #D8B28A;
+      transform: translateY(-1.5px);
+    }
+    .admin-header-btn:active {
+      transform: translateY(2px) scaleX(1.045) scaleY(0.93);
+    }
+    .admin-label-short { display: none; }
+    @media (max-width: 800px) {
+      .admin-label-full { display: none; }
+      .admin-label-short { display: inline; }
+      .admin-header-btn { padding: 0 10px; font-size: 10px; }
+    }
+
     .icon-btn {
       position: relative;
       width: 44px;
@@ -449,6 +487,25 @@
       flex-direction: column;
       flex: 1;
       min-height: 0;
+    }
+    /* Строка «название + цена» в одну линию */
+    .product-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .product-title-row .product-name {
+      flex: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+    .product-title-row .price {
+      margin-left: auto;
+      white-space: nowrap;
+      font-weight: 700;
+      color: #F4EFE9;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     .product-name {
       font-family: var(--serif);
@@ -1900,6 +1957,10 @@
         <a href="#contacts">Контакты</a>
       </div>
       <div class="nav-actions">
+        <a class="admin-header-btn admin-link-btn" href="/marish-shop/admin.html" style="display:none" aria-label="Админ-панель">
+          <span class="admin-label-full">АДМИН-ПАНЕЛЬ</span>
+          <span class="admin-label-short">АДМИН</span>
+        </a>
         <button class="icon-btn" id="openCart" aria-label="Корзина">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
@@ -2012,7 +2073,7 @@
                 <span>Мои заказы</span>
                 <span class="profile-nav-badge" id="profileOrdersBadge">0</span>
               </button>
-              <a class="profile-nav-item" id="adminPanelLink" href="/marish-shop/admin.html" style="display:none">
+              <a class="profile-nav-item admin-link-btn" href="/marish-shop/admin.html" style="display:none">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                   <path d="M2 17l10 5 10-5"/>
@@ -2413,7 +2474,7 @@
       if(changed){ cart = next; saveCartToStorage(); }
     }
 
-    /* ---------- отрисовка каталога (карточка: фото, плашки, остаток, название, цена, кнопка) ---------- */
+    /* ---------- отрисовка каталога (карточка: фото, плашки, остаток, название+цена в одну строку, кнопка) ---------- */
     function renderProducts(){
       const container = document.getElementById("products");
       if(!container) return;
@@ -2473,9 +2534,11 @@
             imgHtml +
           '</div>' +
           '<div class="product-info">' +
-            '<div class="product-name" data-open-qv="' + pidEsc + '">' + esc(p.name) + '</div>' +
+            '<div class="product-title-row">' +
+              '<div class="product-name" data-open-qv="' + pidEsc + '">' + esc(p.name) + '</div>' +
+              '<span class="price">' + (p.oldPrice ? '<span class="old-price">' + money(p.oldPrice) + '</span>' : '') + money(p.price) + '</span>' +
+            '</div>' +
             stockHtml +
-            '<div class="product-meta"><span class="price">' + (p.oldPrice ? '<span class="old-price">' + money(p.oldPrice) + '</span>' : '') + money(p.price) + '</span></div>' +
             actionHtml +
           '</div>' +
         '</article>';
@@ -3419,21 +3482,35 @@
     }
 
     async function checkAdminAccess(user){
-      const link = document.getElementById("adminPanelLink");
-      if(!link) return;
-      link.style.display = "none";
+      const links = document.querySelectorAll(".admin-link-btn");
+      for(let i = 0; i < links.length; i++){ links[i].style.display = "none"; }
       if(!user) return;
+
+      let isAdmin = false;
       try{
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if(snap.exists()){
-          const data = snap.data() || {};
-          const role = String(data.role || "").toLowerCase();
-          if(role === "admin" || role === "manager" || data.isAdmin === true){
-            link.style.display = "";
-          }
-        }
+        const adminSnap = await getDoc(doc(db, "admins", user.uid));
+        if(adminSnap.exists()) isAdmin = true;
       }catch(e){
-        console.warn("admin check error:", e);
+        console.warn("admins check error:", e);
+      }
+
+      if(!isAdmin){
+        try{
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if(snap.exists()){
+            const data = snap.data() || {};
+            const role = String(data.role || "").toLowerCase();
+            if(role === "admin" || role === "manager" || data.isAdmin === true){
+              isAdmin = true;
+            }
+          }
+        }catch(e){
+          console.warn("users admin check error:", e);
+        }
+      }
+
+      if(isAdmin){
+        for(let i = 0; i < links.length; i++){ links[i].style.display = ""; }
       }
     }
 
@@ -3459,8 +3536,7 @@
         stopMyOrdersListener();
         currentUserProfile = { name: "", phone: "", address: "" };
         myOrders = [];
-        const adminLink = document.getElementById("adminPanelLink");
-        if(adminLink) adminLink.style.display = "none";
+        document.querySelectorAll(".admin-link-btn").forEach(l => { l.style.display = "none"; });
         const pb = document.getElementById("profileCount");
         if(pb) pb.classList.remove("visible");
         const ob = document.getElementById("profileOrdersBadge");
