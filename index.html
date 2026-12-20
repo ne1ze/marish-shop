@@ -1555,6 +1555,34 @@
       margin: 0;
       overflow-wrap: anywhere;
     }
+
+    /* Премиальная карточка «ОПИСАНИЕ» */
+    .qv-desc-card {
+      background: #171513;
+      border: 1px solid rgba(198, 156, 114, 0.28);
+      border-left: 3px solid #C69C72;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 14px;
+      overflow-wrap: anywhere;
+    }
+    .qv-desc-title {
+      color: #C69C72;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin: 0 0 10px 0;
+    }
+    .qv-desc-text {
+      white-space: pre-line;
+      line-height: 1.65;
+      color: #EAE3DA;
+      font-size: 13px;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
     .qv-info-price { display: none; }
 
     .qv-buy { position: sticky; top: 0; min-width: 0; }
@@ -1675,6 +1703,7 @@
         flex: none;
         min-height: 0;
         padding: 0;
+        padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important;
       }
       .qv-layout {
         display: flex;
@@ -1710,15 +1739,15 @@
       .qv-buy { display: none; }
       .qv-mobile-bar {
         display: flex;
-        position: sticky;
+        position: fixed;
         bottom: 0;
-        z-index: 20;
-        margin-top: auto;
-        margin-left: -14px;
-        margin-right: -14px;
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-        background: #171513;
-        border-top: 1px solid var(--accent-border);
+        left: 0;
+        right: 0;
+        width: 100%;
+        background: #141210;
+        border-top: 1px solid rgba(198, 156, 114, 0.25);
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 30;
       }
       .qv-close {
         position: fixed;
@@ -1727,7 +1756,7 @@
         top: 10px;
         right: 10px;
         font-size: 28px;
-        z-index: 30;
+        z-index: 40;
       }
       .qv-info-price {
         display: flex;
@@ -2754,7 +2783,10 @@
       html += '<div class="qv-block"><div class="qv-block-title">Характеристики</div><div class="qv-specs">' + specRows + '</div></div>';
 
       if(p.description){
-        html += '<div class="qv-block"><div class="qv-block-title">Описание</div><p class="qv-description">' + esc(p.description) + '</p></div>';
+        html += '<div class="qv-desc-card">' +
+          '<div class="qv-desc-title">Описание</div>' +
+          '<p class="qv-desc-text">' + esc(p.description) + '</p>' +
+        '</div>';
       }
 
       box.innerHTML = html;
