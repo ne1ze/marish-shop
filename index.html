@@ -687,7 +687,14 @@
     .hint { color: var(--text-secondary); font-size: 10px; line-height: 1.6; margin-top: 10px; letter-spacing: .02em; }
     .empty { color: var(--text-secondary); text-align: center; padding: 35px 10px; font-size: 13px; }
 
+    .topup-requisites-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 6px;
+    }
     .topup-requisites {
+      flex: 1;
       background: var(--bg-surface-light);
       border: 1px solid var(--accent-border);
       border-radius: 12px;
@@ -695,9 +702,24 @@
       color: var(--text-main);
       font-size: 13px;
       line-height: 1.6;
-      margin-bottom: 6px;
       white-space: pre-line;
+      min-width: 0;
     }
+    .topup-copy-btn {
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      cursor: pointer;
+      flex-shrink: 0;
+      align-self: stretch;
+      white-space: nowrap;
+    }
+    .topup-copy-btn:hover { border-color: var(--accent); background: rgba(198, 156, 114, 0.08); }
 
     /* ================= WB ID style profile window ================= */
     .profile-window {
@@ -716,7 +738,7 @@
       position: absolute;
       top: 14px;
       right: 16px;
-      z-index: 5;
+      z-index: 100;
       width: 40px;
       height: 40px;
       background: var(--bg-surface-light);
@@ -769,6 +791,7 @@
       flex: 1;
       min-height: 0;
       overflow: hidden;
+      min-width: 0;
     }
     .profile-layout {
       display: grid;
@@ -866,23 +889,6 @@
       line-height: 1;
     }
     .profile-nav-badge.visible { display: inline-flex; }
-    .profile-nav-logout {
-      margin-top: 12px;
-      border: 1px solid var(--accent-border);
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 10px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      min-height: 40px;
-      font-weight: 600;
-      text-align: center;
-      width: 100%;
-    }
-    .profile-nav-logout:hover { color: var(--accent); border-color: var(--accent); background: rgba(198, 156, 114, 0.08); }
 
     .profile-content {
       padding: 22px 24px;
@@ -1027,6 +1033,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
     .profile-balance-head {
       display: flex;
@@ -1076,6 +1083,34 @@
       margin-bottom: 10px;
     }
 
+    /* ================= Profile footer ================= */
+    .profile-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 14px 24px;
+      border-top: 1px solid var(--accent-border);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+    }
+    .profile-footer .profile-nav-logout {
+      width: auto;
+      min-width: 200px;
+      margin-top: 0;
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      min-height: 40px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .profile-footer .profile-nav-logout:hover { color: var(--accent); border-color: var(--accent); background: rgba(198, 156, 114, 0.08); }
+
     .my-order {
       border: 1px solid var(--accent-border);
       border-radius: 12px;
@@ -1119,49 +1154,61 @@
       .profile-modal { padding: 0; }
       .profile-window {
         width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 100vh;
-        max-height: 100dvh;
+        height: auto;
+        max-height: 92dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
         border-radius: 0;
         border: none;
+        padding: 14px;
+        box-sizing: border-box;
       }
-      #accountSignedOut { max-height: 100vh; max-height: 100dvh; padding: 16px; }
       .profile-close {
+        position: fixed;
+        top: 10px;
+        right: 10px;
         width: 44px;
         height: 44px;
-        top: 8px;
-        right: 8px;
         font-size: 28px;
+      }
+      #accountSignedOut { max-height: 92dvh; padding: 14px; }
+      #accountSignedIn {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        overflow: visible;
       }
       .profile-layout {
         display: flex;
         flex-direction: column;
+        gap: 14px;
         min-height: 0;
+        overflow: visible;
       }
       .profile-sidebar {
         flex-direction: row;
         align-items: center;
         border-right: none;
         border-bottom: 1px solid var(--accent-border);
-        padding: 56px 10px 10px 10px;
+        padding: 4px 2px 8px 2px;
         gap: 8px;
         overflow: visible;
         flex-shrink: 0;
         min-height: 0;
+        margin-top: 56px;
       }
       .profile-logo { display: none; }
       .profile-nav {
+        display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
         gap: 8px;
-        flex: 1;
-        min-width: 0;
         overflow-x: auto;
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 6px;
         scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 4px;
       }
       .profile-nav::-webkit-scrollbar { display: none; }
       .profile-nav-item {
@@ -1174,19 +1221,10 @@
         width: auto;
       }
       .profile-nav-item svg { width: 16px; height: 16px; }
-      .profile-nav-logout {
-        flex-shrink: 0;
-        margin-top: 0;
-        padding: 8px 14px;
-        font-size: 10px;
-        min-height: 36px;
-        white-space: nowrap;
-        width: auto;
-      }
       .profile-content {
-        padding: 14px;
+        padding: 0;
+        overflow: visible;
         flex: 1;
-        overflow-y: auto;
         min-height: 0;
       }
       .profile-home-card { padding: 14px; gap: 12px; }
@@ -1202,6 +1240,21 @@
       .profile-card { padding: 20px; }
       input, textarea, select { font-size: 16px; }
       .topup-requisites { font-size: 12px; padding: 12px; }
+      .topup-requisites-row { flex-direction: column; }
+      .topup-copy-btn { align-self: flex-start; }
+      .profile-footer {
+        padding: 14px 0 0 0;
+        margin-top: 16px;
+        border-top: 1px solid var(--accent-border);
+        background: transparent;
+      }
+      .profile-footer .profile-nav-logout {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 14px;
+        font-size: 12px;
+        min-height: 44px;
+      }
     }
 
     /* ================= Quick View (marketplace-style) ================= */
@@ -1785,7 +1838,7 @@
       <div class="cart-payment-title">Способ оплаты</div>
       <label class="cart-payment-option">
         <input type="radio" name="cartPayment" value="cash" checked>
-        <span>При получении / переводом</span>
+        <span>При получении</span>
       </label>
       <label class="cart-payment-option">
         <input type="radio" name="cartPayment" value="balance" id="cartPaymentBalance">
@@ -1850,7 +1903,6 @@
                 <span>Админ-панель</span>
               </a>
             </nav>
-            <button type="button" class="profile-nav-logout" id="accountLogout">Выйти из аккаунта</button>
           </aside>
           <div class="profile-content">
             <div class="profile-tab active" data-profile-content="home">
@@ -1904,6 +1956,9 @@
             </div>
           </div>
         </div>
+        <div class="profile-footer">
+          <button type="button" class="profile-nav-logout" id="accountLogout">Выйти из аккаунта</button>
+        </div>
       </section>
     </div>
   </div>
@@ -1926,14 +1981,17 @@
   <div class="profile-modal" id="topupModal">
     <div class="profile-card">
       <h3>Пополнение баланса</h3>
-      <p>Переведите нужную сумму на указанные реквизиты и отправьте заявку — баланс будет зачислен после проверки перевода.</p>
-      <div class="topup-requisites" id="topupRequisites"></div>
-      <label for="topupAmount">Сумма пополнения, ₽ (мин. 100)</label>
-      <input id="topupAmount" type="number" min="100" step="1" placeholder="500">
-      <label for="topupComment">Комментарий / Имя отправителя</label>
+      <p>Переведите нужную сумму на указанные реквизиты и нажмите кнопку — сумма сразу зачислится на ваш баланс. Мы сохраним лог перевода для проверки.</p>
+      <div class="topup-requisites-row">
+        <div class="topup-requisites" id="topupRequisites"></div>
+        <button type="button" class="topup-copy-btn" id="topupCopyBtn">Скопировать</button>
+      </div>
+      <label for="topupAmount">Сумма пополнения (₽)</label>
+      <input id="topupAmount" type="number" min="100" max="200000" step="1" placeholder="500">
+      <label for="topupComment">Имя отправителя / комментарий к переводу</label>
       <input id="topupComment" type="text" placeholder="Например, Иван Петров">
       <div class="profile-actions">
-        <button id="topupSubmitBtn">Я перевёл, отправить заявку</button>
+        <button id="topupSubmitBtn">Я перевёл, зачислить на баланс</button>
         <button class="secondary" id="topupCloseBtn">Отмена</button>
       </div>
       <p id="topupStatus" aria-live="polite"></p>
@@ -2004,7 +2062,7 @@
     const PAYMENT_URL = "";
     const CART_KEY = "marish_cart_v1";
     const BASE_CATEGORIES = ["Платья", "Костюмы", "Верхняя одежда", "Блузы и рубашки", "Юбки и брюки", "Аксессуары", "Другое"];
-    const TOPUP_REQUISITES = "Перевод по СБП на номер +7 (emergency services) 000-00-00 (Сбер / Т-Банк). В комментарии укажите ваш телефон или имя.";
+    const TOPUP_REQUISITES = "Перевод по СБП на номер телефона экстренной связи (Сбер / Т-Банк). Укажите в комментарии ваше имя или телефон.";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -2017,6 +2075,7 @@
     let currentUser = null;
     let currentOrderDocId = null;
     let myOrdersUnsub = null;
+    let userProfileUnsub = null;
     let currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
 
     let extraCategories = [];
@@ -2713,10 +2772,14 @@
       if(overlayEl) overlayEl.classList.remove("open");
     }
 
-    /* ---------- профиль: загрузка/сохранение имени, телефона, адреса, баланса ---------- */
-    async function loadUserProfile(uid){
-      try{
-        const snap = await getDoc(doc(db, "users", uid));
+    /* ---------- real-time профиль пользователя (баланс, имя, телефон, адрес) ---------- */
+    function stopUserProfileListener(){
+      if(userProfileUnsub){ userProfileUnsub(); userProfileUnsub = null; }
+    }
+
+    function startUserProfileListener(uidVal){
+      stopUserProfileListener();
+      userProfileUnsub = onSnapshot(doc(db, "users", uidVal), snap => {
         if(snap.exists()){
           const data = snap.data() || {};
           currentUserProfile = {
@@ -2728,21 +2791,23 @@
         } else {
           currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
         }
-      }catch(e){
-        console.warn("Не удалось загрузить профиль:", e);
-        currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
-      }
-      try{
-        if(currentUserProfile.name || currentUserProfile.phone || currentUserProfile.address){
-          let saved = {};
-          try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
-          if(currentUserProfile.name) saved.name = currentUserProfile.name;
-          if(currentUserProfile.phone) saved.phone = currentUserProfile.phone;
-          if(currentUserProfile.address) saved.address = currentUserProfile.address;
-          localStorage.setItem("marishProfile", JSON.stringify(saved));
-        }
-      }catch(_){}
-      return currentUserProfile;
+        try{
+          if(currentUserProfile.name || currentUserProfile.phone || currentUserProfile.address){
+            let saved = {};
+            try{ saved = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ saved = {}; }
+            if(currentUserProfile.name) saved.name = currentUserProfile.name;
+            if(currentUserProfile.phone) saved.phone = currentUserProfile.phone;
+            if(currentUserProfile.address) saved.address = currentUserProfile.address;
+            localStorage.setItem("marishProfile", JSON.stringify(saved));
+          }
+        }catch(_){}
+        fillProfileInputs();
+        updateHomeTab();
+        updateCartBalanceUI();
+        maybeShowCompleteProfile();
+      }, err => {
+        console.warn("users listener error:", err);
+      });
     }
 
     function fillProfileInputs(){
@@ -2905,7 +2970,7 @@
       }
     }
 
-    /* ---------- пополнение баланса ---------- */
+    /* ---------- мгновенное пополнение баланса ---------- */
     function openTopupModal(){
       const modal = document.getElementById("topupModal");
       if(!modal) return;
@@ -2939,8 +3004,16 @@
         if(statusEl) statusEl.textContent = "Минимальная сумма пополнения — 100 ₽.";
         return;
       }
-      if(statusEl) statusEl.textContent = "Отправляем заявку…";
+      if(amount > 200000){
+        if(statusEl) statusEl.textContent = "Максимальная сумма пополнения — 200 000 ₽.";
+        return;
+      }
+      if(statusEl) statusEl.textContent = "Зачисляем…";
       try{
+        await setDoc(doc(db, "users", currentUser.uid), {
+          balance: increment(amount)
+        }, { merge: true });
+
         await addDoc(collection(db, "topups"), {
           userId: currentUser.uid,
           userName: currentUserProfile.name || "",
@@ -2948,14 +3021,15 @@
           userEmail: currentUser.email || "",
           amount: amount,
           comment: comment,
-          status: "Ожидает проверки",
+          status: "Зачислено (на проверке)",
           createdAt: serverTimestamp()
         });
-        if(statusEl) statusEl.textContent = "Заявка на пополнение отправлена. Баланс обновится после проверки перевода.";
+
+        if(statusEl) statusEl.textContent = amount + " ₽ зачислены на ваш баланс!";
         if(amtEl) amtEl.value = "";
         if(cmtEl) cmtEl.value = "";
       }catch(e){
-        if(statusEl) statusEl.textContent = "Не удалось отправить заявку: " + e.message;
+        if(statusEl) statusEl.textContent = "Не удалось пополнить баланс: " + e.message;
       }
     }
 
@@ -3183,8 +3257,29 @@
       if(topupSubmitBtn) topupSubmitBtn.addEventListener("click", submitTopup);
       const topupCloseBtn = document.getElementById("topupCloseBtn");
       if(topupCloseBtn) topupCloseBtn.addEventListener("click", closeTopupModal);
-      const topupModal = document.getElementById("topupModal");
-      if(topupModal) topupModal.addEventListener("click", e => { if(e.target === topupModal) closeTopupModal(); });
+      const topupModalEl = document.getElementById("topupModal");
+      if(topupModalEl) topupModalEl.addEventListener("click", e => { if(e.target === topupModalEl) closeTopupModal(); });
+
+      const topupCopyBtn = document.getElementById("topupCopyBtn");
+      if(topupCopyBtn) topupCopyBtn.addEventListener("click", async () => {
+        try{
+          const m = TOPUP_REQUISITES.match(/\+?\d[\d\s\-()]{7,}\d/);
+          const text = m ? m[0] : TOPUP_REQUISITES;
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          const old = topupCopyBtn.textContent;
+          topupCopyBtn.textContent = "Скопировано ✓";
+          setTimeout(() => { topupCopyBtn.textContent = old; }, 1500);
+        }catch(e){ alert("Не удалось скопировать: " + e.message); }
+      });
 
       document.querySelectorAll('input[name="cartPayment"]').forEach(r => {
         r.addEventListener("change", () => { updateCartBalanceUI(); });
@@ -3264,6 +3359,7 @@
         currentUser = user || null;
         if(!user){
           currentUserProfile = { name: "", phone: "", address: "", balance: 0 };
+          stopUserProfileListener();
           if(accountSignedOut) accountSignedOut.style.display = "block";
           if(accountSignedIn) accountSignedIn.style.display = "none";
           if(adminPanelLink) adminPanelLink.style.display = "none";
@@ -3292,10 +3388,7 @@
           if(adminPanelLink) adminPanelLink.style.display = "none";
           console.error("Admin role check:", e);
         }
-        await loadUserProfile(user.uid);
-        fillProfileInputs();
-        updateHomeTab();
-        maybeShowCompleteProfile();
+        startUserProfileListener(user.uid);
         startMyOrders(user.uid);
         updateCartBalanceUI();
       }
@@ -3319,10 +3412,6 @@
           const cred = await createUserWithEmailAndPassword(auth, em ? em.value.trim() : "", pw ? pw.value : "");
           await setDoc(doc(db, "users", cred.user.uid), { email: cred.user.email, balance: 0, createdAt: serverTimestamp() }, { merge: true });
           if(accountStatus) accountStatus.textContent = "Аккаунт создан. Заполните имя и телефон.";
-          await loadUserProfile(cred.user.uid);
-          fillProfileInputs();
-          updateHomeTab();
-          maybeShowCompleteProfile();
         }catch(e){ if(accountStatus) accountStatus.textContent = authMessage(e); }
       });
       const accountLogoutBtn = document.getElementById("accountLogout");
@@ -3380,8 +3469,6 @@
           }
           try{
             await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(-total) });
-            currentUserProfile.balance = (currentUserProfile.balance || 0) - total;
-            updateHomeTab();
           }catch(e){
             alert("Не удалось списать с баланса: " + e.message);
             return;
@@ -3398,14 +3485,14 @@
           if(currentUserProfile.address && !customer.comment) customer.comment = currentUserProfile.address;
         }
 
-        const orderStatus = paymentMethod === "balance" ? "Оплачен (баланс)" : "Оформляется";
+        const paymentMethodValue = paymentMethod === "balance" ? "Баланс (оплачено)" : "При получении";
 
         let ref;
         try{
           ref = await addDoc(collection(db, "orders"), {
             orderNumber: orderNumber,
-            status: orderStatus,
-            paymentMethod: paymentMethod,
+            status: "Оформляется",
+            paymentMethod: paymentMethodValue,
             items: orderItems,
             total: total,
             customerName: customer.name || "",
@@ -3418,8 +3505,6 @@
           if(paymentMethod === "balance" && currentUser){
             try{
               await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(total) });
-              currentUserProfile.balance = (currentUserProfile.balance || 0) + total;
-              updateHomeTab();
             }catch(_){}
           }
           alert("Не удалось сохранить заказ: " + e.message);
@@ -3438,7 +3523,7 @@
         const orderNumEl = document.getElementById("orderNum");
         const orderStatusEl = document.getElementById("orderStatus");
         if(orderNumEl) orderNumEl.textContent = orderNumber;
-        if(orderStatusEl) orderStatusEl.textContent = orderStatus;
+        if(orderStatusEl) orderStatusEl.textContent = "Оформляется";
         const itemsList = document.getElementById("orderItemsList");
         if(itemsList){
           let html = "";
