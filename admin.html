@@ -116,6 +116,8 @@ button:disabled{opacity:.55;cursor:wait}
 .banner-info strong{display:block;margin-bottom:4px;font-size:15px}
 .banner-meta{color:var(--muted);font-size:12px}
 .banner-badge{display:inline-block;margin-top:6px;font-size:10px;padding:3px 8px;border-radius:999px;background:#f4eee8;color:#8b654c;letter-spacing:.05em}
+.banner-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.banner-badges .banner-badge{margin-top:0}
 .banner-item .row-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
 .banner-item .row-actions button{padding:9px 13px;font-size:11px}
 .banner-preview img{max-width:100%;max-height:160px;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:block}
@@ -287,8 +289,8 @@ button:disabled{opacity:.55;cursor:wait}
       </div>
       <div class="grid">
         <div>
-          <label for="bannerBadge">Плашка слайда</label>
-          <select id="bannerBadge"></select>
+          <label>Плашки слайда (можно выбрать несколько)</label>
+          <div class="badge-checks" id="bannerBadgeChecks"></div>
         </div>
         <div>
           <label for="bannerFile">Изображение</label>
@@ -346,12 +348,13 @@ const PRODUCT_BADGES=["Без плашки","Хит","Распродажа","Н�
 let formBadges=[];
 
 /* баннеры */
-const BANNER_BADGES=["Без плашки","Распродажа","Хит","Новинка","Осталось мало","Ограниченная серия"];
+const BANNER_BADGES=["Распродажа","Хит","Новинка","Осталось мало","Ограниченная серия"];
 const BANNER_MAX_W=1000, BANNER_Q=0.72;
 const BANNERS_CHARS_LIMIT=850*1024;
 let bannersCache=[];
 let bannersUnsub=null;
 let bannerFormImage="";
+let bannerFormBadges=[];
 
 let editingId=null, productsCache=[], unsubscribe=null;
 let ordersCache=[], ordersUnsub=null;
@@ -743,12 +746,18 @@ function startBannersListener(){
     if(snap.exists()&&Array.isArray(snap.data().items)){
       bannersCache=snap.data().items.map(b=>{
         const item=b||{};
+        let badges=[];
+        if(Array.isArray(item.badges)){
+          badges=item.badges.filter(Boolean).map(String);
+        }else if(item.badge&&item.badge!=="Без плашки"){
+          badges=[String(item.badge)];
+        }
         return {
           id:item.id||uid(),
           imageUrl:item.imageUrl||"",
           title:item.title||"",
           subtitle:item.subtitle||"",
-          badge:item.badge||"Без плашки",
+          badges:badges,
           order:Number(item.order)||0,
           active:item.active!==false
         };
@@ -996,14 +1005,21 @@ function renderBanners(){
     const b=sorted[i];
     const isActive=b.active!==false;
     const thumb=b.imageUrl?'<img src="'+safe(b.imageUrl)+'" alt="">':"Нет фото";
-    const badge=(b.badge&&b.badge!=="Без плашки")?'<span class="banner-badge">'+safe(b.badge)+'</span>':"";
+    let badgesHtml="";
+    if(Array.isArray(b.badges)&&b.badges.length){
+      let bh="";
+      for(let k=0;k<b.badges.length;k++){
+        bh+='<span class="banner-badge">'+safe(b.badges[k])+'</span>';
+      }
+      badgesHtml='<div class="banner-badges">'+bh+'</div>';
+    }
     const activeHtml=isActive?'<span class="status-badge st-pub">Активен</span>':'<span class="status-badge st-hidden">Скрыт</span>';
     html=html+'<article class="banner-item">'+
       '<div class="banner-thumb">'+thumb+'</div>'+
       '<div class="banner-info">'+
         '<strong>'+safe(b.title||"Без заголовка")+'</strong>'+
         (b.subtitle?'<div class="banner-meta">'+safe(b.subtitle)+'</div>':"")+
-        badge+
+        badgesHtml+
         activeHtml+
       '</div>'+
       '<div class="row-actions">'+
@@ -1022,18 +1038,29 @@ function renderBanners(){
 }
 
 async function saveBanners(items){
-  let totalLen=0;
+  const prepared=[];
   for(let i=0;i<items.length;i++){
-    if(items[i].imageUrl)totalLen+=String(items[i].imageUrl).length;
-    if(items[i].title)totalLen+=String(items[i].title).length;
-    if(items[i].subtitle)totalLen+=String(items[i].subtitle).length;
+    const it=Object.assign({},items[i]);
+    let badges=Array.isArray(it.badges)?it.badges.filter(Boolean).map(String):[];
+    if(!badges.length&&it.badge&&it.badge!=="Без плашки"){
+      badges=[String(it.badge)];
+    }
+    it.badges=badges;
+    it.badge=badges.length?badges.join(", "):"";
+    prepared.push(it);
+  }
+  let totalLen=0;
+  for(let i=0;i<prepared.length;i++){
+    if(prepared[i].imageUrl)totalLen+=String(prepared[i].imageUrl).length;
+    if(prepared[i].title)totalLen+=String(prepared[i].title).length;
+    if(prepared[i].subtitle)totalLen+=String(prepared[i].subtitle).length;
   }
   if(totalLen>BANNERS_CHARS_LIMIT){
     setBannerStatus("Слишком много баннеров — превышен лимит 850 КБ. Удалите несколько или используйте более компактные изображения.");
     return false;
   }
   try{
-    await setDoc(doc(db,"settings","banners"),{items:items},{merge:true});
+    await setDoc(doc(db,"settings","banners"),{items:prepared},{merge:true});
     return true;
   }catch(e){
     setBannerStatus("Не удалось сохранить баннеры: "+e.message);
@@ -1083,10 +1110,9 @@ async function removeBanner(id){
 async function addBanner(){
   const titleEl=$("bannerTitle");
   const subtitleEl=$("bannerSubtitle");
-  const badgeEl=$("bannerBadge");
   const title=titleEl?titleEl.value.trim():"";
   const subtitle=subtitleEl?subtitleEl.value.trim():"";
-  const badge=badgeEl?badgeEl.value:"Без плашки";
+  const badges=bannerFormBadges.slice();
   if(!bannerFormImage){setBannerStatus("Загрузите изображение для баннера.");return;}
   const items=bannersCache.slice().sort((a,b)=>(a.order||0)-(b.order||0));
   const newItem={
@@ -1094,7 +1120,8 @@ async function addBanner(){
     imageUrl:bannerFormImage,
     title:title,
     subtitle:subtitle,
-    badge:badge,
+    badges:badges,
+    badge:badges.length?badges.join(", "):"",
     order:items.length,
     active:true
   };
@@ -1102,11 +1129,12 @@ async function addBanner(){
   const ok=await saveBanners(items);
   if(ok){
     bannerFormImage="";
+    bannerFormBadges=[];
     const prev=$("bannerPreview");
     if(prev)prev.innerHTML="";
     if(titleEl)titleEl.value="";
     if(subtitleEl)subtitleEl.value="";
-    if(badgeEl)badgeEl.value="Без плашки";
+    renderBannerBadgeChecks();
     const fileEl=$("bannerFile");
     if(fileEl)fileEl.value="";
     setBannerStatus("Баннер добавлен.");
@@ -1115,24 +1143,42 @@ async function addBanner(){
 
 function resetBannerForm(){
   bannerFormImage="";
+  bannerFormBadges=[];
   const prev=$("bannerPreview");
   if(prev)prev.innerHTML="";
   const t=$("bannerTitle");if(t)t.value="";
   const s=$("bannerSubtitle");if(s)s.value="";
-  const b=$("bannerBadge");if(b)b.value="Без плашки";
+  renderBannerBadgeChecks();
   const f=$("bannerFile");if(f)f.value="";
   setBannerStatus("");
 }
 
-function populateBannerBadgeSelect(){
-  const sel=$("bannerBadge");
-  if(!sel)return;
+function renderBannerBadgeChecks(){
+  const box=$("bannerBadgeChecks");
+  if(!box)return;
   let html="";
   for(let i=0;i<BANNER_BADGES.length;i++){
-    html+='<option value="'+safe(BANNER_BADGES[i])+'">'+safe(BANNER_BADGES[i])+'</option>';
+    const b=BANNER_BADGES[i];
+    const active=bannerFormBadges.includes(b);
+    html=html+'<label class="badge-check'+(active?' active':'')+'">'+
+      '<input type="checkbox" data-banner-badge="'+safe(b)+'"'+(active?' checked':'')+'>'+
+      '<span>'+safe(b)+'</span>'+
+    '</label>';
   }
-  sel.innerHTML=html;
+  box.innerHTML=html;
+  box.querySelectorAll("[data-banner-badge]").forEach(cb=>{
+    cb.onchange=()=>{
+      const b=cb.dataset.bannerBadge;
+      if(cb.checked){
+        if(!bannerFormBadges.includes(b))bannerFormBadges.push(b);
+      }else{
+        bannerFormBadges=bannerFormBadges.filter(x=>x!==b);
+      }
+      renderBannerBadgeChecks();
+    };
+  });
 }
+renderBannerBadgeChecks();
 
 function bannerFileToDataUrl(file){
   return new Promise((resolve,reject)=>{
@@ -1179,7 +1225,6 @@ const addBannerBtnEl=$("addBannerBtn");
 if(addBannerBtnEl)addBannerBtnEl.onclick=addBanner;
 const resetBannerBtnEl=$("resetBannerBtn");
 if(resetBannerBtnEl)resetBannerBtnEl.onclick=resetBannerForm;
-populateBannerBadgeSelect();
 
 /* ---------- вкладки ---------- */
 document.querySelectorAll(".tab").forEach(btn=>{
