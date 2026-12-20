@@ -1668,13 +1668,38 @@
       font-family: 'Manrope', 'Inter', Arial, sans-serif;
       font-variant-numeric: lining-nums tabular-nums;
     }
+
+    /* MARISH logo, live hero banners and product availability */
+    .brand-wrap { display:inline-flex; align-items:center; gap:10px; white-space:nowrap; }
+    .brand-avatar { width:42px; height:42px; flex:0 0 42px; border-radius:50%; object-fit:cover; border:1px solid rgba(198,156,114,.45); }
+    .hero-image { isolation:isolate; }
+    .hero-banner-track { position:absolute; inset:0; display:flex; transition:transform .65s cubic-bezier(.22,1,.36,1); }
+    .hero-banner-slide { position:relative; flex:0 0 100%; min-width:100%; background-size:cover; background-position:center; overflow:hidden; }
+    .hero-banner-slide::after { content:""; position:absolute; inset:35% 0 0; background:linear-gradient(transparent,rgba(15,14,13,.88)); pointer-events:none; }
+    .hero-banner-copy { position:absolute; z-index:2; left:28px; right:28px; bottom:55px; }
+    .hero-banner-title { font-family:var(--serif); font-size:clamp(26px,4vw,48px); color:#F4EFE9; line-height:1.05; }
+    .hero-banner-subtitle { color:#F4EFE9; font-size:13px; margin-top:8px; }
+    .hero-banner-badge { position:absolute; z-index:3; top:18px; left:18px; padding:8px 13px; border-radius:999px; background:rgba(198,156,114,.94); color:#0F0E0D; font-size:10px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; }
+    .hero-banner-arrow { position:absolute; z-index:4; top:50%; transform:translateY(-50%); width:42px; height:42px; border:1px solid rgba(244,239,233,.35); border-radius:50%; color:#F4EFE9; background:rgba(15,14,13,.55); font-size:28px; line-height:1; }
+    .hero-banner-arrow.prev { left:12px; } .hero-banner-arrow.next { right:12px; }
+    .hero-banner-dots { position:absolute; z-index:4; bottom:17px; left:0; right:0; display:flex; justify-content:center; gap:7px; }
+    .hero-banner-dot { width:7px; height:7px; min-height:7px; border:0; padding:0; border-radius:50%; background:rgba(244,239,233,.45); }
+    .hero-banner-dot.active { background:var(--accent); transform:scale(1.25); }
+    .product-badges { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 6px; }
+    .product-badge { display:inline-flex; padding:5px 8px; border:1px solid rgba(198,156,114,.35); border-radius:999px; background:rgba(198,156,114,.1); color:var(--accent); font-size:9px; letter-spacing:.04em; }
+    .stock-note { color:var(--text-secondary); font-size:10px; margin-top:5px; }
+    .stock-note.out { color:#E07A5F; }
+    .qv-colors { display:flex; flex-wrap:wrap; gap:6px; }
+    .qv-quantity { width:100%; border:1px solid var(--accent-border); border-radius:10px; padding:10px 12px; background:var(--bg-surface-light); color:var(--text-main); }
+    @media (max-width:420px) { .brand-avatar { width:36px; height:36px; flex-basis:36px; } .brand-wrap { gap:7px; } .hero-banner-copy { left:20px; right:20px; } }
+
   </style>
 </head>
 <body>
   <div class="announcement">MARISH · МАГАЗИН ОДЕЖДЫ · ТПИГ</div>
   <header>
     <nav class="nav">
-      <a class="brand" href="#">MARISH</a>
+      <a class="brand brand-wrap" href="#"><img class="brand-avatar" src="https://raw.githubusercontent.com/ne1ze/marish-shop/main/marish-shop/assets/marish-logo.png" alt="" onerror="this.style.display='none'">MARISH</a>
       <div class="navlinks">
         <a href="#catalog">Каталог</a>
         <a href="#about">О магазине</a>
@@ -1708,7 +1733,7 @@
         <p>Одежда и аксессуары для всей семьи в каталоге MARISH. Добавляй понравившиеся вещи в корзину и оформляй заказ прямо на сайте.</p>
         <a class="primary" href="#catalog">Смотреть каталог</a>
       </div>
-      <div class="hero-image">
+      <div class="hero-image" id="heroBanner">
         <div class="hero-placeholder"><strong>MARISH</strong><span>Твоя история стиля</span></div>
       </div>
     </section>
@@ -1961,8 +1986,15 @@
       const v = String(s).trim();
       return v ? v : null;
     }
-    function cartKey(id, size){
-      return String(id) + "|" + (size ? String(size) : "");
+    function cartKey(id, size, color){
+      return String(id) + "**" + (size || "") + "**" + (color || "");
+    }
+    function stockLimit(p){
+      return p && p.stock !== undefined && p.stock !== null && p.stock !== "" && Number.isFinite(Number(p.stock)) ? Math.max(0, Number(p.stock)) : Infinity;
+    }
+    function productBadges(p){
+      const raw = Array.isArray(p.badges) ? p.badges : (typeof p.badges === "string" ? p.badges.split(",") : []);
+      return raw.map(x => String(x).trim()).filter(x => ["Хит","Распродажа","Новинка","Осталось мало"].includes(x));
     }
     function getProductById(id){
       const t = String(id);
@@ -2031,6 +2063,9 @@
         sizes: sizes,
         specs: Array.isArray(p.specs) ? p.specs : [],
         color: p.color || "",
+        colors: Array.isArray(p.colors) ? p.colors.filter(Boolean).map(String) : (p.colors ? String(p.colors).split(",").map(s => s.trim()).filter(Boolean) : []),
+        badges: Array.isArray(p.badges) ? p.badges : (p.badges ? String(p.badges).split(",").map(s => s.trim()).filter(Boolean) : []),
+        stock: (p.stock === "" || p.stock == null) ? null : Number(p.stock),
         fabric: p.fabric || "",
         description: p.description || ""
       });
@@ -2056,6 +2091,7 @@
             price: Number(x.price) || 0,
             image: x.image ? String(x.image) : "",
             size: safeSize(x.size),
+            color: x.color ? String(x.color) : null,
             qty: qty,
             checked: x.checked === false ? false : true
           });
@@ -2073,11 +2109,10 @@
       for(let i = 0; i < cart.length; i++){ if(cart[i].id === t) n += cart[i].qty; }
       return n;
     }
-    function findLineIndex(id, size){
-      const t = String(id);
-      const s = safeSize(size);
+    function findLineIndex(id, size, color){
+      const key = cartKey(id, safeSize(size), color || "");
       for(let i = 0; i < cart.length; i++){
-        if(cart[i].id === t && (cart[i].size || null) === s) return i;
+        if(cartKey(cart[i].id, cart[i].size, cart[i].color) === key) return i;
       }
       return -1;
     }
@@ -2093,17 +2128,21 @@
       return first;
     }
 
-    function addToCart(id, size){
+    function addToCart(id, size, color, amount){
       const p = getProductById(id);
       if(!p || p.status === "hidden") return;
       const s = safeSize(size);
-      const idx = findLineIndex(id, s);
-      if(idx >= 0){
-        cart[idx].qty++;
-        cart[idx].checked = true;
-      } else {
+      const c = color ? String(color) : null;
+      const idx = findLineIndex(id, s, c);
+      const requested = Math.max(1, Number(amount) || 1);
+      const limit = stockLimit(p);
+      const currentTotal = productQtyInCart(id);
+      const allowed = Number.isFinite(limit) ? Math.min(requested, Math.max(0, limit - currentTotal)) : requested;
+      if(allowed <= 0){ alert("Больше доступного остатка добавить нельзя."); return; }
+      if(idx >= 0){ cart[idx].qty += allowed; cart[idx].checked = true; }
+      else {
         const img = (p.images && p.images[0] && p.images[0].url) ? p.images[0].url : "";
-        cart.push({ id: String(id), name: p.name || "", price: Number(p.price) || 0, image: img, size: s, qty: 1, checked: true });
+        cart.push({ id:String(id), name:p.name || "", price:Number(p.price) || 0, image:img, size:s, color:c, qty:allowed, checked:true });
       }
       saveCartToStorage();
       renderAll();
@@ -2112,8 +2151,13 @@
 
     function changeQtyByKey(key, delta){
       let idx = -1;
-      for(let i = 0; i < cart.length; i++){ if(cartKey(cart[i].id, cart[i].size) === key){ idx = i; break; } }
+      for(let i = 0; i < cart.length; i++){ if(cartKey(cart[i].id, cart[i].size, cart[i].color) === key){ idx = i; break; } }
       if(idx < 0) return;
+      if(delta > 0){
+        const p = getProductById(cart[idx].id);
+        const limit = stockLimit(p);
+        if(Number.isFinite(limit) && productQtyInCart(cart[idx].id) >= limit) return;
+      }
       cart[idx].qty += delta;
       if(cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCartToStorage();
@@ -2121,7 +2165,7 @@
     }
     function removeLineByKey(key){
       let idx = -1;
-      for(let i = 0; i < cart.length; i++){ if(cartKey(cart[i].id, cart[i].size) === key){ idx = i; break; } }
+      for(let i = 0; i < cart.length; i++){ if(cartKey(cart[i].id, cart[i].size, cart[i].color) === key){ idx = i; break; } }
       if(idx < 0) return;
       cart.splice(idx, 1);
       saveCartToStorage();
@@ -2129,7 +2173,7 @@
     }
     function setLineChecked(key, val){
       for(let i = 0; i < cart.length; i++){
-        if(cartKey(cart[i].id, cart[i].size) === key){
+        if(cartKey(cart[i].id, cart[i].size, cart[i].color) === key){
           cart[i].checked = !!val;
           saveCartToStorage();
           renderCart();
@@ -2155,6 +2199,9 @@
       renderAll();
     }
     function incrementProduct(id){
+      const p = getProductById(id);
+      const limit = stockLimit(p);
+      if(Number.isFinite(limit) && productQtyInCart(id) >= limit) return;
       const idx = pickLineForProduct(id);
       if(idx >= 0){ cart[idx].qty++; saveCartToStorage(); renderAll(); }
       else addToCart(id);
@@ -2201,14 +2248,15 @@
         const pidEsc = esc(pid);
         const qty = productQtyInCart(pid);
         let actionHtml;
+        const limit = stockLimit(p);
         if(qty > 0){
           actionHtml = '<div class="qty-control">' +
             '<button type="button" class="qty-btn" data-qty-minus="' + pidEsc + '">−</button>' +
             '<span class="qty-num">' + qty + '</span>' +
-            '<button type="button" class="qty-btn" data-qty-plus="' + pidEsc + '">+</button>' +
+            '<button type="button" class="qty-btn" data-qty-plus="' + pidEsc + '"' + (Number.isFinite(limit) && qty >= limit ? ' disabled' : '') + '>+</button>' +
           '</div>';
         } else {
-          actionHtml = '<button type="button" class="add" data-add-btn="' + pidEsc + '">Добавить в корзину</button>';
+          actionHtml = '<button type="button" class="add" data-add-btn="' + pidEsc + '"' + (limit === 0 ? ' disabled' : '') + '>' + (limit === 0 ? 'Нет в наличии' : 'Добавить в корзину') + '</button>';
         }
         let imgHtml;
         if(mainImg){
@@ -2217,6 +2265,9 @@
           imgHtml = '<div class="photo-placeholder">' + esc(p.name) + '<br><small style="font:10px Arial">ФОТО СКОРО</small></div>';
         }
         let extras = "";
+        const badges = productBadges(p);
+        const badgesHtml = badges.length ? '<div class="product-badges">' + badges.map(b => '<span class="product-badge">' + esc(b) + '</span>').join("") + '</div>' : "";
+        const stockHtml = p.stock !== null && p.stock !== undefined && Number.isFinite(Number(p.stock)) ? '<div class="stock-note' + (Number(p.stock) === 0 ? ' out' : '') + '">' + (Number(p.stock) === 0 ? 'Нет в наличии' : 'Осталось: ' + Number(p.stock) + ' шт.') + '</div>' : '';
         if(p.color) extras += '<div class="product-extra">Цвет: ' + esc(p.color) + '</div>';
         if(p.fabric) extras += '<div class="product-extra">Состав: ' + esc(p.fabric) + '</div>';
         if(p.specs.length){
@@ -2235,6 +2286,7 @@
             imgHtml +
           '</div>' +
           '<div class="product-info">' +
+            badgesHtml + stockHtml +
             '<div class="product-name" data-open-qv="' + pidEsc + '">' + esc(p.name) + '</div>' +
             (p.description ? '<p class="product-description">' + esc(p.description) + '</p>' : '') +
             '<div class="product-meta"><span class="price">' + (p.oldPrice ? '<span class="old-price">' + money(p.oldPrice) + '</span>' : '') + money(p.price) + '</span><span class="sizes">Размеры: ' + esc(sizesText) + '</span></div>' +
@@ -2300,10 +2352,10 @@
         const name = (p && p.name) ? p.name : (line.name || "Товар");
         const price = p ? (Number(p.price) || 0) : (Number(line.price) || 0);
         const imgUrl = (p && p.images && p.images[0] && p.images[0].url) ? p.images[0].url : (line.image || "");
-        const key = cartKey(line.id, line.size);
+        const key = cartKey(line.id, line.size, line.color);
         const keyEsc = esc(key);
         const checked = line.checked !== false;
-        const sizeHtml = line.size ? '<div class="cart-row-size">Размер: ' + esc(line.size) + '</div>' : '';
+        const sizeHtml = (line.size ? '<div class="cart-row-size">Размер: ' + esc(line.size) + '</div>' : '') + (line.color ? '<div class="cart-row-size">Цвет: ' + esc(line.color) + '</div>' : '');
         let thumbHtml;
         if(imgUrl){
           thumbHtml = '<div class="cart-row-thumb" data-cart-open-qv="' + esc(String(line.id)) + '"><img src="' + esc(imgUrl) + '" alt="' + esc(name) + '"></div>';
@@ -2353,7 +2405,7 @@
     }
 
     /* ---------- Quick View (marketplace-style) ---------- */
-    let qvProduct = null, qvImages = [], qvIndex = 0, qvTouchX = null, qvSelectedSize = null;
+    let qvProduct = null, qvImages = [], qvIndex = 0, qvTouchX = null, qvSelectedSize = null, qvSelectedColor = null;
 
     function collectQvImages(p){
       const raw = [];
@@ -2416,6 +2468,9 @@
       let html = "";
       html += '<div class="qv-category">' + esc(p.category || "") + '</div>';
       html += '<h2 class="qv-name">' + esc(p.name || "") + '</h2>';
+      const badges = productBadges(p);
+      if(badges.length) html += '<div class="product-badges">' + badges.map(b => '<span class="product-badge">' + esc(b) + '</span>').join("") + '</div>';
+      if(p.stock !== null && p.stock !== undefined && Number.isFinite(Number(p.stock))) html += '<div class="stock-note' + (Number(p.stock) === 0 ? ' out' : '') + '">' + (Number(p.stock) === 0 ? 'Нет в наличии' : 'Осталось: ' + Number(p.stock) + ' шт.') + '</div>';
 
       html += '<div class="qv-info-price">' +
         '<div class="qv-info-price-current">' + money(Number(p.price) || 0) + '</div>' +
@@ -2430,6 +2485,17 @@
         }
         html += '<div class="qv-block"><div class="qv-block-title">Размер</div><div class="qv-sizes">' + shtml + '</div></div>';
       }
+
+      const colors = Array.isArray(p.colors) ? p.colors : [];
+      if(colors.length){
+        let chtml = "";
+        for(let i = 0; i < colors.length; i++){
+          const c = colors[i];
+          chtml += '<button type="button" class="qv-size' + (c === qvSelectedColor ? ' active' : '') + '" data-qv-color="' + esc(c) + '">' + esc(c) + '</button>';
+        }
+        html += '<div class="qv-block"><div class="qv-block-title">Цвет</div><div class="qv-colors">' + chtml + '</div></div>';
+      }
+      html += '<div class="qv-block"><div class="qv-block-title">Количество</div><input class="qv-quantity" id="qvQuantity" type="number" min="1" step="1" value="1" max="' + (Number.isFinite(stockLimit(p)) ? stockLimit(p) : 99) + '"' + (stockLimit(p) === 0 ? ' disabled' : '') + '></div>';
 
       let specRows = "";
       specRows += '<div class="qv-spec"><span class="name">Категория</span><span class="dots"></span><span class="value">' + esc(p.category || "—") + '</span></div>';
@@ -2452,7 +2518,14 @@
       box.querySelectorAll("[data-qv-size]").forEach(b => {
         b.onclick = () => {
           qvSelectedSize = b.dataset.qvSize;
-          box.querySelectorAll(".qv-size").forEach(x => x.classList.toggle("active", x === b));
+          box.querySelectorAll("[data-qv-size]").forEach(x => x.classList.toggle("active", x === b));
+          updateQvAction();
+        };
+      });
+      box.querySelectorAll("[data-qv-color]").forEach(b => {
+        b.onclick = () => {
+          qvSelectedColor = b.dataset.qvColor;
+          box.querySelectorAll("[data-qv-color]").forEach(x => x.classList.toggle("active", x === b));
           updateQvAction();
         };
       });
@@ -2467,7 +2540,7 @@
       let html = '<div class="qv-price-card">' +
         '<div class="qv-price-current">' + money(Number(p.price) || 0) + '</div>' +
         (p.oldPrice ? '<div class="qv-price-old">' + money(p.oldPrice) + '</div>' : '') +
-        '<div class="qv-stock">В наличии</div>' +
+        '<div class="qv-stock">' + (stockLimit(p) === 0 ? 'Нет в наличии' : (Number.isFinite(stockLimit(p)) ? 'Осталось: ' + stockLimit(p) + ' шт.' : 'В наличии')) + '</div>' +
       '</div>';
       html += '<div class="qv-buttons">' +
         '<div id="qvAction"></div>' +
@@ -2482,7 +2555,8 @@
           e.stopPropagation();
           const id = String(p.id);
           const size = qvSelectedSize;
-          addToCart(id, size);
+          const qtyInput = document.getElementById("qvQuantity");
+          addToCart(id, size, qvSelectedColor, qtyInput ? qtyInput.value : 1);
           closeQuickView();
           openCartDrawer();
         };
@@ -2518,10 +2592,11 @@
 
       const id = String(qvProduct.id);
       const size = qvSelectedSize;
-      const key = cartKey(id, size);
+      const color = qvSelectedColor;
+      const key = cartKey(id, size, color);
       let qty = 0;
       for(let i = 0; i < cart.length; i++){
-        if(cartKey(cart[i].id, cart[i].size) === key){ qty = cart[i].qty; break; }
+        if(cartKey(cart[i].id, cart[i].size, cart[i].color) === key){ qty = cart[i].qty; break; }
       }
 
       for(let i = 0; i < containers.length; i++){
@@ -2537,9 +2612,10 @@
           if(minus) minus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, -1); };
           if(plus) plus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, 1); };
         } else {
-          container.innerHTML = '<button type="button" class="qv-add">Добавить в корзину</button>';
+          const limit = stockLimit(qvProduct);
+          container.innerHTML = '<button type="button" class="qv-add"' + (limit === 0 ? ' disabled' : '') + '>' + (limit === 0 ? 'Нет в наличии' : 'Добавить в корзину') + '</button>';
           const add = container.querySelector(".qv-add");
-          if(add) add.onclick = (e) => { e.stopPropagation(); addToCart(id, size); };
+          if(add) add.onclick = (e) => { e.stopPropagation(); const input = document.getElementById("qvQuantity"); addToCart(id, size, color, input ? input.value : 1); };
         }
       }
     }
@@ -2556,6 +2632,7 @@
       qvImages = collectQvImages(p);
       qvIndex = 0;
       qvSelectedSize = (p.sizes && p.sizes.length) ? p.sizes[0] : null;
+      qvSelectedColor = (p.colors && p.colors.length) ? p.colors[0] : null;
       renderQvGallery();
       renderQvInfo();
       renderQvBuy();
@@ -2575,7 +2652,7 @@
       const qv = document.getElementById("quickView");
       if(qv){ qv.classList.remove("open"); qv.setAttribute("aria-hidden", "true"); }
       document.body.style.overflow = "";
-      qvProduct = null; qvImages = []; qvIndex = 0; qvSelectedSize = null;
+      qvProduct = null; qvImages = []; qvIndex = 0; qvSelectedSize = null; qvSelectedColor = null;
     }
 
     function openCartDrawer(){
@@ -3161,14 +3238,14 @@
           if(line.checked === false) continue;
           const p = getProductById(line.id);
           if(!p) continue;
-          items.push(Object.assign({}, p, { qty: line.qty, size: line.size }));
+          items.push(Object.assign({}, p, { qty: line.qty, size: line.size, color: line.color }));
         }
         if(!items.length) return;
         let total = 0;
         for(let i = 0; i < items.length; i++) total += (Number(items[i].price) || 0) * items[i].qty;
 
         const orderNumber = generateOrderNumber();
-        const orderItems = items.map(p => ({ name: p.name, size: p.size || null, qty: p.qty, price: Number(p.price) || 0 }));
+        const orderItems = items.map(p => ({ productId: String(p.id), name: p.name, size: p.size || null, color: p.color || null, qty: p.qty, price: Number(p.price) || 0 }));
         let customer = {};
         try{ customer = JSON.parse(localStorage.getItem("marishProfile") || "{}"); }catch(_){ customer = {}; }
         if(currentUser){
@@ -3213,8 +3290,9 @@
           let html = "";
           for(let i = 0; i < orderItems.length; i++){
             const it = orderItems[i];
-            const sz = it.size ? (" (" + esc(it.size) + ")") : "";
-            html += '<div class="item"><span>' + esc(it.name) + sz + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
+            const sz = it.size ? (" · размер " + esc(it.size)) : "";
+            const cl = it.color ? (" · цвет " + esc(it.color)) : "";
+            html += '<div class="item"><span>' + esc(it.name) + sz + cl + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
           }
           itemsList.innerHTML = html;
         }
@@ -3328,6 +3406,60 @@
         console.error(err);
       }
     );
+
+
+    /* ---------- live hero banners: settings/banners ---------- */
+    let heroSlides = [], heroSlideIndex = 0, heroTimer = null;
+    function renderHeroBanners(){
+      const hero = document.getElementById("heroBanner");
+      if(!hero) return;
+      if(!heroSlides.length){
+        hero.innerHTML = '<div class="hero-placeholder"><strong>MARISH</strong><span>Твоя история стиля</span></div>';
+        if(heroTimer){ clearInterval(heroTimer); heroTimer = null; }
+        return;
+      }
+      heroSlideIndex = Math.min(heroSlideIndex, heroSlides.length - 1);
+      let html = '<div class="hero-banner-track" id="heroBannerTrack" style="transform:translateX(-' + heroSlideIndex * 100 + '%)">';
+      for(let i = 0; i < heroSlides.length; i++){
+        const s = heroSlides[i] || {};
+        const imageValue = s.imageUrl || s.image || s.url || "";
+        const image = typeof imageValue === "string" ? imageValue : String(imageValue.url || imageValue.src || "");
+        const badge = s.badge || s.label || s.characteristic || "";
+        html += '<div class="hero-banner-slide" style="background-image:url(&quot;' + esc(image) + '&quot;)">';
+        if(badge) html += '<span class="hero-banner-badge">' + esc(badge) + '</span>';
+        if(s.title || s.subtitle) html += '<div class="hero-banner-copy">' + (s.title ? '<div class="hero-banner-title">' + esc(s.title) + '</div>' : '') + (s.subtitle ? '<div class="hero-banner-subtitle">' + esc(s.subtitle) + '</div>' : '') + '</div>';
+        html += '</div>';
+      }
+      html += '</div>';
+      if(heroSlides.length > 1){
+        html += '<button type="button" class="hero-banner-arrow prev" id="heroBannerPrev" aria-label="Предыдущий баннер">‹</button><button type="button" class="hero-banner-arrow next" id="heroBannerNext" aria-label="Следующий баннер">›</button><div class="hero-banner-dots">';
+        for(let i = 0; i < heroSlides.length; i++) html += '<button type="button" class="hero-banner-dot' + (i === heroSlideIndex ? ' active' : '') + '" data-hero-dot="' + i + '" aria-label="Баннер ' + (i + 1) + '"></button>';
+        html += '</div>';
+      }
+      hero.innerHTML = html;
+      const go = delta => { heroSlideIndex = (heroSlideIndex + delta + heroSlides.length) % heroSlides.length; renderHeroBanners(); };
+      const prev = document.getElementById("heroBannerPrev");
+      const next = document.getElementById("heroBannerNext");
+      if(prev) prev.onclick = () => go(-1);
+      if(next) next.onclick = () => go(1);
+      hero.querySelectorAll("[data-hero-dot]").forEach(b => b.onclick = () => { heroSlideIndex = Number(b.dataset.heroDot); renderHeroBanners(); });
+      let touchStart = null;
+      hero.ontouchstart = e => { touchStart = e.changedTouches[0].clientX; };
+      hero.ontouchend = e => { if(touchStart === null) return; const dx = e.changedTouches[0].clientX - touchStart; touchStart = null; if(Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); };
+      hero.onmouseenter = () => { if(heroTimer) clearInterval(heroTimer); };
+      hero.onmouseleave = startHeroAutoplay;
+      startHeroAutoplay();
+    }
+    function startHeroAutoplay(){
+      if(heroTimer) clearInterval(heroTimer);
+      if(heroSlides.length > 1) heroTimer = setInterval(() => { heroSlideIndex = (heroSlideIndex + 1) % heroSlides.length; renderHeroBanners(); }, 5000);
+    }
+    onSnapshot(doc(db, "settings", "banners"), snap => {
+      const items = snap.exists() && Array.isArray(snap.data().items) ? snap.data().items : [];
+      heroSlides = items.filter(x => x && x.active !== false).sort((a,b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+      heroSlideIndex = 0;
+      renderHeroBanners();
+    }, err => { console.warn("settings/banners:", err); });
 
     onSnapshot(doc(db, "settings", "categories"), snap => {
       if(snap.exists() && Array.isArray(snap.data().items)){
