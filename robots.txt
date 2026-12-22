@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /marish-shop/
+Disallow: /marish-shop/admin.html
+Sitemap: https://github.io
+
