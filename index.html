@@ -272,6 +272,30 @@
       touch-action: pan-y;
       user-select: none;
     }
+    /* Контейнер всех слайдов (для плавного перехода opacity/transform) */
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      pointer-events: none;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 2;
+      pointer-events: auto;
+    }
     .hero-slide-image {
       position: absolute;
       inset: 0;
@@ -404,6 +428,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .hero-slider-dot { transition: none; }
+      .hero-slide { transition: none; }
     }
 
     .section { max-width: 1180px; margin: auto; padding: 48px 24px 75px; }
@@ -522,19 +547,21 @@
     .product-title-row .product-name {
       flex: 1;
       min-width: 0;
-      padding-right: 10px;
+      padding-right: 12px;
       margin-bottom: 0;
     }
     .product-title-row .price-block {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      justify-content: flex-start;
       flex-shrink: 0;
+      gap: 2px;
       text-align: right;
     }
     .product-title-row .price-current {
       font-weight: 700;
-      font-size: 14px;
+      font-size: 16px;
       color: #F4EFE9;
       white-space: nowrap;
       font-variant-numeric: lining-nums tabular-nums;
@@ -543,11 +570,12 @@
     .product-title-row .price-old {
       color: #A99E93;
       text-decoration: line-through;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: normal;
       font-variant-numeric: lining-nums tabular-nums;
       white-space: nowrap;
-      margin-top: 2px;
+      margin: 0;
+      position: static;
       line-height: 1.2;
     }
     .product-name {
@@ -2316,6 +2344,8 @@
     let heroIndex = 0;
     let heroTimer = null;
     let heroTouchX = null;
+    let heroListenersAttached = false;
+    let heroHovered = false;
 
     const money = n => new Intl.NumberFormat("ru-RU").format(n) + " ₽";
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2606,9 +2636,10 @@
             stockHtml = '<div class="product-stock low">Под заказ</div>';
           }
         }
+        const showOld = p.oldPrice && Number(p.oldPrice) > Number(p.price);
         let priceBlockHtml = '<span class="price-block">' +
           '<span class="price-current">' + money(p.price) + '</span>' +
-          (p.oldPrice ? '<span class="price-old">' + money(p.oldPrice) + '</span>' : '') +
+          (showOld ? '<span class="price-old">' + money(p.oldPrice) + '</span>' : '') +
         '</span>';
         html += '<article class="product">' +
           '<div class="product-photo" data-open-qv="' + pidEsc + '" role="button" tabindex="0">' +
@@ -3831,12 +3862,63 @@
     function startHeroAutoplay(){
       stopHeroAutoplay();
       if(heroSlides.length < 2) return;
+      if(heroHovered) return;
       if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       heroTimer = setInterval(() => {
         heroIndex++;
         if(heroIndex >= heroSlides.length) heroIndex = 0;
-        renderHeroBanner();
-      }, 5000);
+        updateHeroActiveSlide();
+      }, 4000);
+    }
+
+    function resetHeroAutoplay(){
+      stopHeroAutoplay();
+      startHeroAutoplay();
+    }
+
+    function updateHeroActiveSlide(){
+      const slides = document.querySelectorAll("#heroBanner .hero-slide");
+      for(let i = 0; i < slides.length; i++){
+        slides[i].classList.toggle("active", i === heroIndex);
+      }
+      const dots = document.querySelectorAll("#heroBanner .hero-slider-dot");
+      for(let i = 0; i < dots.length; i++){
+        dots[i].classList.toggle("active", i === heroIndex);
+      }
+    }
+
+    function ensureHeroHostListeners(host){
+      if(heroListenersAttached) return;
+      heroListenersAttached = true;
+
+      host.addEventListener("touchstart", e => {
+        if(e.touches && e.touches.length === 1) heroTouchX = e.touches[0].clientX;
+      }, { passive: true });
+
+      host.addEventListener("touchend", e => {
+        if(heroTouchX == null) return;
+        const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : heroTouchX;
+        const dx = t - heroTouchX;
+        heroTouchX = null;
+        if(heroSlides.length < 2) return;
+        if(Math.abs(dx) > 45){
+          if(dx < 0) heroIndex++;
+          else heroIndex--;
+          if(heroIndex >= heroSlides.length) heroIndex = 0;
+          if(heroIndex < 0) heroIndex = heroSlides.length - 1;
+          updateHeroActiveSlide();
+          resetHeroAutoplay();
+        }
+      }, { passive: true });
+
+      host.addEventListener("mouseenter", () => {
+        heroHovered = true;
+        stopHeroAutoplay();
+      });
+      host.addEventListener("mouseleave", () => {
+        heroHovered = false;
+        startHeroAutoplay();
+      });
     }
 
     function renderHeroBanner(){
@@ -3853,21 +3935,25 @@
       if(heroIndex >= heroSlides.length) heroIndex = 0;
       if(heroIndex < 0) heroIndex = heroSlides.length - 1;
 
-      const s = heroSlides[heroIndex] || {};
-      const img = s.image || s.imageUrl || s.url || "";
-
-      let html = "";
-      html += '<img class="hero-slide-image" src="' + esc(img) + '" alt="' + esc(s.title || "MARISH") + '">';
-      html += '<div class="hero-slide-shade"></div>';
-      html += renderHeroBadgesHtml(s);
-
-      const hasCopy = (s.title || s.subtitle);
-      if(hasCopy){
-        html += '<div class="hero-slide-copy">';
-        if(s.title) html += '<h3 class="hero-slide-title">' + esc(s.title) + '</h3>';
-        if(s.subtitle) html += '<p class="hero-slide-subtitle">' + esc(s.subtitle) + '</p>';
+      let html = '<div class="hero-slides" id="heroSlides">';
+      for(let i = 0; i < heroSlides.length; i++){
+        const s = heroSlides[i] || {};
+        const img = s.image || s.imageUrl || s.url || "";
+        const isActive = (i === heroIndex);
+        html += '<div class="hero-slide' + (isActive ? ' active' : '') + '" data-hero-slide="' + i + '">';
+        html += '<img class="hero-slide-image" src="' + esc(img) + '" alt="' + esc(s.title || "MARISH") + '">';
+        html += '<div class="hero-slide-shade"></div>';
+        html += renderHeroBadgesHtml(s);
+        const hasCopy = (s.title || s.subtitle);
+        if(hasCopy){
+          html += '<div class="hero-slide-copy">';
+          if(s.title) html += '<h3 class="hero-slide-title">' + esc(s.title) + '</h3>';
+          if(s.subtitle) html += '<p class="hero-slide-subtitle">' + esc(s.subtitle) + '</p>';
+          html += '</div>';
+        }
         html += '</div>';
       }
+      html += '</div>';
 
       if(heroSlides.length > 1){
         html += '<button type="button" class="hero-slider-arrow hero-slider-prev" id="heroPrev" aria-label="Предыдущий баннер">‹</button>';
@@ -3882,10 +3968,22 @@
       host.innerHTML = html;
       host.classList.add("hero-slider-active");
 
+      ensureHeroHostListeners(host);
+
       const prevBtn = document.getElementById("heroPrev");
       const nextBtn = document.getElementById("heroNext");
-      if(prevBtn) prevBtn.onclick = () => { heroIndex--; if(heroIndex < 0) heroIndex = heroSlides.length - 1; renderHeroBanner(); };
-      if(nextBtn) nextBtn.onclick = () => { heroIndex++; if(heroIndex >= heroSlides.length) heroIndex = 0; renderHeroBanner(); };
+      if(prevBtn) prevBtn.onclick = () => {
+        heroIndex--;
+        if(heroIndex < 0) heroIndex = heroSlides.length - 1;
+        updateHeroActiveSlide();
+        resetHeroAutoplay();
+      };
+      if(nextBtn) nextBtn.onclick = () => {
+        heroIndex++;
+        if(heroIndex >= heroSlides.length) heroIndex = 0;
+        updateHeroActiveSlide();
+        resetHeroAutoplay();
+      };
 
       const dots = document.getElementById("heroDots");
       if(dots){
@@ -3893,25 +3991,12 @@
           const b = e.target.closest("[data-hero-dot]");
           if(!b) return;
           const i = parseInt(b.dataset.heroDot, 10);
-          if(!isNaN(i)){ heroIndex = i; renderHeroBanner(); }
-        });
-      }
-
-      if(heroSlides.length > 1){
-        host.addEventListener("touchstart", e => {
-          if(e.touches && e.touches.length === 1) heroTouchX = e.touches[0].clientX;
-        }, { passive: true });
-        host.addEventListener("touchend", e => {
-          if(heroTouchX == null) return;
-          const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : heroTouchX;
-          const dx = t - heroTouchX;
-          heroTouchX = null;
-          if(Math.abs(dx) > 45){
-            if(dx < 0) heroIndex++;
-            else heroIndex--;
-            renderHeroBanner();
+          if(!isNaN(i)){
+            heroIndex = i;
+            updateHeroActiveSlide();
+            resetHeroAutoplay();
           }
-        }, { passive: true });
+        });
       }
 
       startHeroAutoplay();
