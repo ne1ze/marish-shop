@@ -298,7 +298,7 @@ button:disabled{opacity:.55;cursor:wait}
         </div>
       </div>
       <div class="banner-preview" id="bannerPreview"></div>
-      <p class="note">Изображение сжимается до 1000px по ширине (JPEG 0.72). Слайды показываются на главной в порядке, указанном ниже. Общий размер документа settings/banners должен быть меньше 850 КБ.</p>
+      <p class="note">Изображение сжимается до 1000px по ширине (JPEG 0.72). Слайды показываются на главной в порядке, указанном ниже. Каждый баннер хранится в отдельном документе коллекции <b>banners</b> — количество слайдов не ограничено.</p>
       <div class="actions">
         <button id="addBannerBtn">Добавить слайд</button>
         <button class="secondary" id="resetBannerBtn">Сбросить</button>
@@ -350,7 +350,6 @@ let formBadges=[];
 /* баннеры */
 const BANNER_BADGES=["Распродажа","Хит","Новинка","Осталось мало","Ограниченная серия"];
 const BANNER_MAX_W=1000, BANNER_Q=0.72;
-const BANNERS_CHARS_LIMIT=850*1024;
 let bannersCache=[];
 let bannersUnsub=null;
 let bannerFormImage="";
@@ -739,32 +738,29 @@ function startOrdersListener(){
   });
 }
 
-/* ---------- баннеры: слушатель ---------- */
+/* ---------- баннеры: слушатель коллекции "banners" ---------- */
 function startBannersListener(){
   if(bannersUnsub){bannersUnsub();bannersUnsub=null;}
-  bannersUnsub=onSnapshot(doc(db,"settings","banners"),snap=>{
-    if(snap.exists()&&Array.isArray(snap.data().items)){
-      bannersCache=snap.data().items.map(b=>{
-        const item=b||{};
-        let badges=[];
-        if(Array.isArray(item.badges)){
-          badges=item.badges.filter(Boolean).map(String);
-        }else if(item.badge&&item.badge!=="Без плашки"){
-          badges=[String(item.badge)];
-        }
-        return {
-          id:item.id||uid(),
-          imageUrl:item.imageUrl||"",
-          title:item.title||"",
-          subtitle:item.subtitle||"",
-          badges:badges,
-          order:Number(item.order)||0,
-          active:item.active!==false
-        };
-      });
-    }else{
-      bannersCache=[];
-    }
+  bannersUnsub=onSnapshot(collection(db,"banners"),snap=>{
+    bannersCache=snap.docs.map(d=>{
+      const item=d.data()||{};
+      let badges=[];
+      if(Array.isArray(item.badges)){
+        badges=item.badges.filter(Boolean).map(String);
+      }else if(item.badge&&item.badge!=="Без плашки"){
+        badges=[String(item.badge)];
+      }
+      return {
+        id:d.id,
+        imageUrl:item.imageUrl||"",
+        title:item.title||"",
+        subtitle:item.subtitle||"",
+        badges:badges,
+        order:Number(item.order)||0,
+        active:item.active!==false
+      };
+    });
+    bannersCache.sort((a,b)=>(a.order||0)-(b.order||0));
     const b=$("bannersBadge");
     if(b)b.textContent=bannersCache.length;
     renderBanners();
@@ -1037,74 +1033,46 @@ function renderBanners(){
   box.querySelectorAll("[data-banner-remove]").forEach(b=>b.onclick=()=>removeBanner(b.dataset.bannerRemove));
 }
 
-async function saveBanners(items){
-  const prepared=[];
-  for(let i=0;i<items.length;i++){
-    const it=Object.assign({},items[i]);
-    let badges=Array.isArray(it.badges)?it.badges.filter(Boolean).map(String):[];
-    if(!badges.length&&it.badge&&it.badge!=="Без плашки"){
-      badges=[String(it.badge)];
-    }
-    it.badges=badges;
-    it.badge=badges.length?badges.join(", "):"";
-    prepared.push(it);
-  }
-  let totalLen=0;
-  for(let i=0;i<prepared.length;i++){
-    if(prepared[i].imageUrl)totalLen+=String(prepared[i].imageUrl).length;
-    if(prepared[i].title)totalLen+=String(prepared[i].title).length;
-    if(prepared[i].subtitle)totalLen+=String(prepared[i].subtitle).length;
-  }
-  if(totalLen>BANNERS_CHARS_LIMIT){
-    setBannerStatus("Слишком много баннеров — превышен лимит 850 КБ. Удалите несколько или используйте более компактные изображения.");
-    return false;
-  }
-  try{
-    await setDoc(doc(db,"settings","banners"),{items:prepared},{merge:true});
-    return true;
-  }catch(e){
-    setBannerStatus("Не удалось сохранить баннеры: "+e.message);
-    return false;
-  }
-}
-
 async function moveBanner(id,direction){
   const sorted=bannersCache.slice().sort((a,b)=>(a.order||0)-(b.order||0));
   const idx=sorted.findIndex(b=>String(b.id)===String(id));
   if(idx<0)return;
   const swapIdx=direction==="up"?idx-1:idx+1;
   if(swapIdx<0||swapIdx>=sorted.length)return;
-  const tmp=sorted[idx];
-  sorted[idx]=sorted[swapIdx];
-  sorted[swapIdx]=tmp;
-  for(let i=0;i<sorted.length;i++)sorted[i].order=i;
-  const ok=await saveBanners(sorted);
-  if(ok)setBannerStatus("Порядок обновлён.");
+  const a=sorted[idx];
+  const b=sorted[swapIdx];
+  const orderA=Number(a.order)||0;
+  const orderB=Number(b.order)||0;
+  try{
+    await updateDoc(doc(db,"banners",a.id),{order:orderB,updatedAt:serverTimestamp()});
+    await updateDoc(doc(db,"banners",b.id),{order:orderA,updatedAt:serverTimestamp()});
+    setBannerStatus("Порядок обновлён.");
+  }catch(e){
+    setBannerStatus("Не удалось изменить порядок: "+e.message);
+  }
 }
 
 async function toggleBanner(id){
-  const items=bannersCache.map(b=>{
-    const c=Object.assign({},b);
-    if(String(c.id)===String(id)){
-      c.active=c.active===false?true:false;
-    }
-    return c;
-  });
-  const ok=await saveBanners(items);
-  if(ok)setBannerStatus("Статус баннера обновлён.");
+  const target=bannersCache.find(b=>String(b.id)===String(id));
+  if(!target)return;
+  try{
+    await updateDoc(doc(db,"banners",id),{active:target.active===false?true:false,updatedAt:serverTimestamp()});
+    setBannerStatus("Статус баннера обновлён.");
+  }catch(e){
+    setBannerStatus("Не удалось изменить статус: "+e.message);
+  }
 }
 
 async function removeBanner(id){
   const target=bannersCache.find(b=>String(b.id)===String(id));
   if(!target)return;
   if(!confirm('Удалить баннер'+(target.title?' «'+target.title+'»':'')+'?'))return;
-  const items=bannersCache.filter(b=>String(b.id)!==String(id)).map((b,i)=>{
-    const c=Object.assign({},b);
-    c.order=i;
-    return c;
-  });
-  const ok=await saveBanners(items);
-  if(ok)setBannerStatus("Баннер удалён.");
+  try{
+    await deleteDoc(doc(db,"banners",id));
+    setBannerStatus("Баннер удалён.");
+  }catch(e){
+    setBannerStatus("Не удалось удалить баннер: "+e.message);
+  }
 }
 
 async function addBanner(){
@@ -1114,20 +1082,23 @@ async function addBanner(){
   const subtitle=subtitleEl?subtitleEl.value.trim():"";
   const badges=bannerFormBadges.slice();
   if(!bannerFormImage){setBannerStatus("Загрузите изображение для баннера.");return;}
-  const items=bannersCache.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  let maxOrder=-1;
+  for(let i=0;i<bannersCache.length;i++){
+    const o=Number(bannersCache[i].order)||0;
+    if(o>maxOrder)maxOrder=o;
+  }
   const newItem={
-    id:uid(),
     imageUrl:bannerFormImage,
     title:title,
     subtitle:subtitle,
     badges:badges,
     badge:badges.length?badges.join(", "):"",
-    order:items.length,
-    active:true
+    order:maxOrder+1,
+    active:true,
+    createdAt:serverTimestamp()
   };
-  items.push(newItem);
-  const ok=await saveBanners(items);
-  if(ok){
+  try{
+    await addDoc(collection(db,"banners"),newItem);
     bannerFormImage="";
     bannerFormBadges=[];
     const prev=$("bannerPreview");
@@ -1138,6 +1109,8 @@ async function addBanner(){
     const fileEl=$("bannerFile");
     if(fileEl)fileEl.value="";
     setBannerStatus("Баннер добавлен.");
+  }catch(e){
+    setBannerStatus("Не удалось сохранить баннер: "+e.message);
   }
 }
 
