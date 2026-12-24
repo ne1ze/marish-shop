@@ -3,23 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="MARISH (marish-store) — онлайн-каталог одежды и аксессуаров для всей семьи. Актуальные коллекции, выбор размеров и цветов, удобный заказ с оплатой при получении в Тпиге, Махачкале и по Дагестану.">
-  <meta name="keywords" content="MARISH, marish-store, marish shop, магазин одежды Тпиг, одежда Махачкала, одежда Дагестан, купить одежду онлайн">
-  <link rel="canonical" href="https://ne1ze.github.io/marish-shop/>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="MARISH (marish-store) — магазин одежды">
-  <meta property="og:description" content="Каталог одежды и аксессуаров MARISH. Заказ онлайн с оплатой при получении.">
-  <meta property="og:url" content="https://ne1ze.github.io/marish-shop/">
-  <meta property="og:image" content="https://ne1ze.github.io/marish-shop/logo.png">
+  <meta name="description" content="MARISH — магазин одежды. Каталог новинок и заказ на сайте.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>MARISH (marish-store) — магазин одежды и аксессуаров | Тпиг, Махачкала</title>
-  <meta name="yandex-verification" content="916b6aba5d25f2f5" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MARISH">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0F0E0D">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="manifest" href='data:application/manifest+json,{"name":"MARISH","short_name":"MARISH","display":"standalone","background_color":"#0F0E0D","theme_color":"#0F0E0D","start_url":"./","icons":[{"src":"./logo.png","sizes":"512x512","type":"image/png"}]}'>
+  <link rel="manifest" href='data:application/manifest+json,{"name":"MARISH","short_name":"MARISH","display":"standalone","background_color":"%230F0E0D","theme_color":"%230F0E0D","start_url":"./","icons":[{"src":"./logo.png","sizes":"512x512","type":"image/png"}]}'>
+  <title>MARISH — магазин одежды</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -80,7 +73,6 @@
       justify-content: space-between;
       gap: 20px;
     }
-    /* Группа «логотип + название» в шапке */
     .brand-group {
       display: flex;
       align-items: center;
@@ -115,7 +107,6 @@
     .navlinks a:hover { color: var(--accent); }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    /* Кнопка «АДМИН-ПАНЕЛЬ» в шапке */
     .admin-header-btn {
       display: inline-flex;
       align-items: center;
@@ -279,7 +270,6 @@
       touch-action: pan-y;
       user-select: none;
     }
-    /* Контейнер всех слайдов (для плавного перехода opacity/transform) */
     .hero-slides {
       position: absolute;
       inset: 0;
@@ -336,7 +326,6 @@
       text-transform: uppercase;
       backdrop-filter: blur(8px);
     }
-    /* Контейнер для нескольких плашек на одном баннере */
     .hero-slide-badges {
       position: absolute;
       z-index: 3;
@@ -522,6 +511,11 @@
       text-transform: uppercase;
       border-radius: 999px;
     }
+    .tag.tag-out {
+      background: rgba(30, 27, 24, 0.9);
+      color: #8B8175;
+      border: 1px solid rgba(169, 158, 147, 0.28);
+    }
     .product-badges {
       position: absolute;
       top: 12px;
@@ -544,7 +538,6 @@
       flex: 1;
       min-height: 0;
     }
-    /* Строка «название + блок цен» в одну линию */
     .product-title-row {
       display: flex;
       align-items: flex-start;
@@ -616,6 +609,24 @@
       border-color: var(--accent-hover);
       color: #0F0E0D;
       box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .add.add-out,
+    .add:disabled {
+      background: transparent;
+      border: 1px solid var(--accent-border);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+      opacity: 0.75;
+      box-shadow: none;
+      transform: none;
+    }
+    .add.add-out:hover,
+    .add:disabled:hover {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--accent-border);
+      box-shadow: none;
+      transform: none;
     }
     .product-stock {
       color: #6ED29C;
@@ -1585,6 +1596,46 @@
 
     .qv-info { min-width: 0; overflow-wrap: anywhere; }
     .qv-category { color: var(--accent); text-transform: uppercase; letter-spacing: .22em; font-size: 10px; font-weight: 600; }
+    .qv-share-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .qv-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-tactile);
+      min-height: 36px;
+    }
+    .qv-share-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(198, 156, 114, 0.08);
+    }
+    .qv-share-btn.copied {
+      border-color: #6ED29C;
+      color: #6ED29C;
+      background: rgba(110, 210, 156, 0.1);
+    }
+    .qv-share-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
     .qv-name {
       font-family: var(--serif);
       font-size: clamp(24px, 2.4vw, 34px);
@@ -1695,6 +1746,7 @@
       margin-top: 8px;
     }
     .qv-stock.low { color: #E0B15F; }
+    .qv-stock.stock-out { color: #E07A5F; font-weight: 600; }
     .qv-buttons { display: flex; flex-direction: column; gap: 10px; }
     .qv-add {
       width: 100%;
@@ -1710,6 +1762,22 @@
       cursor: pointer;
     }
     .qv-add:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #0F0E0D; box-shadow: 0 6px 18px var(--accent-glow); }
+    .qv-add.qv-add-out,
+    .qv-add:disabled {
+      background: transparent;
+      border: 1px solid var(--accent-border);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    .qv-add.qv-add-out:hover,
+    .qv-add:disabled:hover {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--accent-border);
+      box-shadow: none;
+      transform: none;
+    }
     .qv-buy-now {
       width: 100%;
       border: 1px solid var(--accent-border);
@@ -1724,6 +1792,15 @@
       cursor: pointer;
     }
     .qv-buy-now:hover { border-color: var(--accent); color: var(--accent); background: rgba(198, 156, 114, 0.08); }
+    .qv-buy-now:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .qv-buy-now:disabled:hover {
+      background: transparent;
+      color: var(--text-main);
+      border-color: var(--accent-border);
+    }
 
     .qv-mobile-bar {
       display: none;
@@ -2353,6 +2430,7 @@
     let heroTouchX = null;
     let heroListenersAttached = false;
     let heroHovered = false;
+    let autoOpenedFromUrl = false;
 
     const money = n => new Intl.NumberFormat("ru-RU").format(n) + " ₽";
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2371,6 +2449,82 @@
         if(String(products[i].id) === t) return products[i];
       }
       return null;
+    }
+
+    /* ---------- проверка остатков ---------- */
+    function isOutOfStock(p){
+      if(!p) return false;
+      if(p.stock == null) return false;
+      const s = Number(p.stock);
+      if(!isFinite(s)) return false;
+      return s <= 0;
+    }
+    function getStockLimit(p){
+      if(!p) return Infinity;
+      if(p.stock == null) return Infinity;
+      const s = Number(p.stock);
+      if(!isFinite(s)) return Infinity;
+      return Math.max(0, s);
+    }
+
+    /* ---------- URL: параметр ?product=ID ---------- */
+    function setProductUrl(pid){
+      try{
+        const url = new URL(window.location.href);
+        url.searchParams.set("product", String(pid));
+        window.history.pushState({ productId: String(pid) }, "", url.toString());
+      }catch(e){ console.warn("pushState failed:", e); }
+    }
+    function replaceProductUrlClean(){
+      try{
+        const url = new URL(window.location.href);
+        if(url.searchParams.has("product")){
+          url.searchParams.delete("product");
+          window.history.replaceState({}, "", url.toString());
+        }
+      }catch(e){ console.warn("replaceState failed:", e); }
+    }
+
+    /* ---------- копирование ссылки ---------- */
+    function copyShareLink(btn){
+      const url = window.location.href;
+      const span = btn ? btn.querySelector("span") : null;
+      const originalText = span ? span.textContent : "Поделиться";
+      const showCopied = () => {
+        if(!btn) return;
+        if(span) span.textContent = "Ссылка скопирована!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          if(span) span.textContent = originalText;
+          btn.classList.remove("copied");
+        }, 2000);
+      };
+      const tryFallback = () => {
+        try{
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          ta.style.opacity = "0";
+          ta.style.pointerEvents = "none";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if(ok) showCopied();
+        }catch(e){ console.warn("fallback copy failed:", e); }
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(url).then(showCopied).catch(tryFallback);
+        } else {
+          tryFallback();
+        }
+      }catch(e){
+        tryFallback();
+      }
     }
 
     /* ---------- динамические категории ---------- */
@@ -2503,14 +2657,16 @@
     function addToCart(id, size){
       const p = getProductById(id);
       if(!p || p.status === "hidden") return;
+      if(isOutOfStock(p)) return;
       const s = safeSize(size);
       const idx = findLineIndex(id, s);
       if(idx >= 0){
+        const limit = getStockLimit(p);
+        if(cart[idx].qty + 1 > limit) return;
         cart[idx].qty++;
         cart[idx].checked = true;
       } else {
-        const img = (p.images && p.images[0] && p.images[0].url) ? p.images[0].url : "";
-        cart.push({ id: String(id), name: p.name || "", price: Number(p.price) || 0, image: img, size: s, qty: 1, checked: true });
+        cart.push({ id: String(id), name: p.name || "", price: Number(p.price) || 0, image: (p.images && p.images[0] && p.images[0].url) ? p.images[0].url : "", size: s, qty: 1, checked: true });
       }
       saveCartToStorage();
       renderAll();
@@ -2521,6 +2677,11 @@
       let idx = -1;
       for(let i = 0; i < cart.length; i++){ if(cartKey(cart[i].id, cart[i].size) === key){ idx = i; break; } }
       if(idx < 0) return;
+      if(delta > 0){
+        const p = getProductById(cart[idx].id);
+        const limit = getStockLimit(p);
+        if(cart[idx].qty + delta > limit) return;
+      }
       cart[idx].qty += delta;
       if(cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCartToStorage();
@@ -2563,8 +2724,14 @@
     }
     function incrementProduct(id){
       const idx = pickLineForProduct(id);
-      if(idx >= 0){ cart[idx].qty++; saveCartToStorage(); renderAll(); }
-      else addToCart(id);
+      if(idx >= 0){
+        const p = getProductById(cart[idx].id);
+        const limit = getStockLimit(p);
+        if(cart[idx].qty + 1 > limit) return;
+        cart[idx].qty++;
+        saveCartToStorage();
+        renderAll();
+      } else addToCart(id);
     }
     function decrementProduct(id){
       const idx = pickLineForProduct(id);
@@ -2589,7 +2756,7 @@
       if(changed){ cart = next; saveCartToStorage(); }
     }
 
-    /* ---------- отрисовка каталога (карточка: фото, плашки, остаток, название + блок цен, кнопка) ---------- */
+    /* ---------- отрисовка каталога ---------- */
     function renderProducts(){
       const container = document.getElementById("products");
       if(!container) return;
@@ -2606,8 +2773,12 @@
         const pid = String(p.id);
         const pidEsc = esc(pid);
         const qty = productQtyInCart(pid);
+        const outOfStock = isOutOfStock(p);
+
         let actionHtml;
-        if(qty > 0){
+        if(outOfStock){
+          actionHtml = '<button type="button" class="add add-out" disabled>Нет в наличии</button>';
+        } else if(qty > 0){
           actionHtml = '<div class="qty-control">' +
             '<button type="button" class="qty-btn" data-qty-minus="' + pidEsc + '">−</button>' +
             '<span class="qty-num">' + qty + '</span>' +
@@ -2622,25 +2793,26 @@
         } else {
           imgHtml = '<div class="photo-placeholder">' + esc(p.name) + '<br><small style="font:10px Arial">ФОТО СКОРО</small></div>';
         }
-        let badgesHtml = "";
+        let badgeItems = [];
         if(p.badges && p.badges.length){
-          let bh = '<div class="product-badges">';
           for(let b = 0; b < p.badges.length; b++){
             const bv = String(p.badges[b] || "").trim();
             if(!bv) continue;
             if(bv.toLowerCase() === "без плашки") continue;
-            bh += '<span class="tag">' + esc(bv) + '</span>';
+            badgeItems.push('<span class="tag">' + esc(bv) + '</span>');
           }
-          bh += '</div>';
-          if(bh !== '<div class="product-badges"></div>') badgesHtml = bh;
         }
+        if(outOfStock){
+          badgeItems.push('<span class="tag tag-out">Нет в наличии</span>');
+        }
+        let badgesHtml = badgeItems.length ? '<div class="product-badges">' + badgeItems.join("") + '</div>' : '';
+
         let stockHtml = "";
-        if(p.stock != null){
-          if(p.stock > 0){
-            const lowCls = p.stock <= 3 ? " low" : "";
-            stockHtml = '<div class="product-stock' + lowCls + '">Осталось ' + p.stock + ' шт.</div>';
-          } else {
-            stockHtml = '<div class="product-stock low">Под заказ</div>';
+        if(!outOfStock && p.stock != null && isFinite(Number(p.stock))){
+          const st = Number(p.stock);
+          if(st > 0){
+            const lowCls = st <= 3 ? " low" : "";
+            stockHtml = '<div class="product-stock' + lowCls + '">Осталось ' + st + ' шт.</div>';
           }
         }
         const showOld = p.oldPrice && Number(p.oldPrice) > Number(p.price);
@@ -2666,7 +2838,7 @@
       container.innerHTML = html;
     }
 
-    /* ---------- отрисовка корзины (WB-style) ---------- */
+    /* ---------- отрисовка корзины ---------- */
     function renderCart(){
       const listEl = document.getElementById("cartItems");
       const totalEl = document.getElementById("cartTotal");
@@ -2772,7 +2944,7 @@
       refreshQvActionIfOpen();
     }
 
-    /* ---------- Quick View (marketplace-style) ---------- */
+    /* ---------- Quick View ---------- */
     let qvProduct = null, qvImages = [], qvIndex = 0, qvTouchX = null, qvSelectedSize = null;
 
     function collectQvImages(p){
@@ -2843,6 +3015,7 @@
       const specs = Array.isArray(p.specs) ? p.specs : [];
       let html = "";
       html += '<div class="qv-category">' + esc(p.category || "") + '</div>';
+      html += '<div class="qv-share-row"><button type="button" class="qv-share-btn" id="qvShareBtn" aria-label="Поделиться товаром"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Поделиться</span></button></div>';
       html += '<h2 class="qv-name">' + esc(p.name || "") + '</h2>';
 
       html += '<div class="qv-info-price">' +
@@ -2888,6 +3061,14 @@
           updateQvAction();
         };
       });
+
+      const shareBtn = box.querySelector("#qvShareBtn");
+      if(shareBtn){
+        shareBtn.onclick = (e) => {
+          e.stopPropagation();
+          copyShareLink(shareBtn);
+        };
+      }
     }
 
     function renderQvBuy(){
@@ -2896,12 +3077,16 @@
       const box = document.getElementById("qvBuy");
       if(!box) return;
 
+      const outOfStock = isOutOfStock(p);
       let stockLine = '<div class="qv-stock">В наличии</div>';
-      if(p.stock != null){
-        if(p.stock > 0){
-          stockLine = '<div class="qv-stock' + (p.stock <= 3 ? ' low' : '') + '">Осталось ' + p.stock + ' шт.</div>';
+      if(p.stock != null && isFinite(Number(p.stock))){
+        const st = Number(p.stock);
+        if(st <= 0){
+          stockLine = '<div class="qv-stock stock-out">Нет в наличии</div>';
+        } else if(st <= 3){
+          stockLine = '<div class="qv-stock low">Осталось ' + st + ' шт.</div>';
         } else {
-          stockLine = '<div class="qv-stock low">Под заказ</div>';
+          stockLine = '<div class="qv-stock">В наличии ' + st + ' шт.</div>';
         }
       }
 
@@ -2912,13 +3097,13 @@
       '</div>';
       html += '<div class="qv-buttons">' +
         '<div id="qvAction"></div>' +
-        '<button type="button" class="qv-buy-now" id="qvBuyNow">Купить сейчас</button>' +
+        '<button type="button" class="qv-buy-now" id="qvBuyNow"' + (outOfStock ? ' disabled' : '') + '>' + (outOfStock ? 'Нет в наличии' : 'Купить сейчас') + '</button>' +
       '</div>';
 
       box.innerHTML = html;
 
       const buyNow = document.getElementById("qvBuyNow");
-      if(buyNow){
+      if(buyNow && !outOfStock){
         buyNow.onclick = (e) => {
           e.stopPropagation();
           const id = String(p.id);
@@ -2964,6 +3149,8 @@
       for(let i = 0; i < cart.length; i++){
         if(cartKey(cart[i].id, cart[i].size) === key){ qty = cart[i].qty; break; }
       }
+      const outOfStock = isOutOfStock(qvProduct);
+      const limit = getStockLimit(qvProduct);
 
       for(let i = 0; i < containers.length; i++){
         const container = containers[i];
@@ -2971,12 +3158,14 @@
           container.innerHTML = '<div class="qty-control qty-control-lg">' +
             '<button type="button" class="qty-btn" data-qv-minus="1">−</button>' +
             '<span class="qty-num">' + qty + '</span>' +
-            '<button type="button" class="qty-btn" data-qv-plus="1">+</button>' +
+            '<button type="button" class="qty-btn" data-qv-plus="1"' + ((limit !== Infinity && qty >= limit) ? ' disabled' : '') + '>+</button>' +
           '</div>';
           const minus = container.querySelector("[data-qv-minus]");
           const plus = container.querySelector("[data-qv-plus]");
           if(minus) minus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, -1); };
           if(plus) plus.onclick = (e) => { e.stopPropagation(); changeQtyByKey(key, 1); };
+        } else if(outOfStock){
+          container.innerHTML = '<button type="button" class="qv-add qv-add-out" disabled>Нет в наличии</button>';
         } else {
           container.innerHTML = '<button type="button" class="qv-add">Добавить в корзину</button>';
           const add = container.querySelector(".qv-add");
@@ -2990,7 +3179,7 @@
       if(qv && qv.classList.contains("open") && qvProduct){ updateQvAction(); }
     }
 
-    function openQuickView(id){
+    function openQuickView(id, fromHistory){
       const p = getProductById(id);
       if(!p) return;
       qvProduct = p;
@@ -3011,14 +3200,20 @@
         if(scroller) scroller.scrollTop = 0;
       }
       document.body.style.overflow = "hidden";
+      if(!fromHistory){
+        setProductUrl(p.id);
+      }
     }
     window.openQuickView = openQuickView;
 
-    function closeQuickView(){
+    function closeQuickView(fromHistory){
       const qv = document.getElementById("quickView");
       if(qv){ qv.classList.remove("open"); qv.setAttribute("aria-hidden", "true"); }
       document.body.style.overflow = "";
       qvProduct = null; qvImages = []; qvIndex = 0; qvSelectedSize = null;
+      if(!fromHistory){
+        replaceProductUrlClean();
+      }
     }
 
     function openCartDrawer(){
@@ -3034,7 +3229,27 @@
       if(overlayEl) overlayEl.classList.remove("open");
     }
 
-    /* ---------- real-time профиль пользователя (имя, телефон, адрес) ---------- */
+    /* ---------- popstate: синхронизация URL с модалкой ---------- */
+    function handlePopState(){
+      try{
+        const params = new URLSearchParams(window.location.search);
+        const pid = params.get("product");
+        if(pid){
+          if(getProductById(pid)){
+            if(!qvProduct || String(qvProduct.id) !== String(pid)){
+              openQuickView(pid, true);
+            }
+          }
+        } else {
+          if(qvProduct){
+            closeQuickView(true);
+          }
+        }
+      }catch(e){ console.warn("popstate failed:", e); }
+    }
+    window.addEventListener("popstate", handlePopState);
+
+    /* ---------- real-time профиль ---------- */
     function stopUserProfileListener(){
       if(userProfileUnsub){ userProfileUnsub(); userProfileUnsub = null; }
     }
@@ -3449,9 +3664,9 @@
     /* ---------- обработчики прочего UI ---------- */
     function setupUiHandlers(){
       const qvCloseEl = document.getElementById("qvClose");
-      if(qvCloseEl) qvCloseEl.onclick = closeQuickView;
+      if(qvCloseEl) qvCloseEl.onclick = () => closeQuickView();
       const qvBackdrop = document.querySelector("[data-qv-close]");
-      if(qvBackdrop) qvBackdrop.addEventListener("click", closeQuickView);
+      if(qvBackdrop) qvBackdrop.addEventListener("click", () => closeQuickView());
 
       const qvPrev = document.getElementById("qvPrev");
       const qvNext = document.getElementById("qvNext");
@@ -3712,6 +3927,29 @@
       }
     }
 
+    async function decrementStockAfterOrder(items){
+      try{
+        await Promise.all(items.map(async (it) => {
+          if(!it.productId) return;
+          try{
+            const docRef = doc(db, "products", it.productId);
+            const snap = await getDoc(docRef);
+            if(!snap.exists()) return;
+            const data = snap.data() || {};
+            if(data.stock === undefined || data.stock === null) return;
+            const currentStock = Number(data.stock);
+            if(!isFinite(currentStock)) return;
+            const newStock = Math.max(0, currentStock - (Number(it.qty) || 1));
+            await updateDoc(docRef, { stock: newStock });
+          }catch(e){
+            console.warn("Не удалось списать остаток для " + it.productId, e);
+          }
+        }));
+      }catch(e){
+        console.warn("stock decrement batch failed:", e);
+      }
+    }
+
     async function handleCheckout(){
       const selected = [];
       for(let i = 0; i < cart.length; i++){
@@ -3781,6 +4019,13 @@
         return;
       }
 
+      /* Списываем остатки (не блокируем заказ при ошибке) */
+      try{
+        await decrementStockAfterOrder(items);
+      }catch(e){
+        console.warn("stock update failed:", e);
+      }
+
       const orderNumEl = document.getElementById("orderNum");
       if(orderNumEl) orderNumEl.textContent = orderNumber;
       const orderStatusEl = document.getElementById("orderStatus");
@@ -3834,7 +4079,7 @@
       openOrderModal();
     }
 
-    /* ---------- баннеры (несколько плашек на слайде, коллекция "banners") ---------- */
+    /* ---------- баннеры ---------- */
     function heroBadgesList(slide){
       const out = [];
       const push = v => {
@@ -4053,6 +4298,31 @@
         renderProducts();
         renderCart();
         refreshQvActionIfOpen();
+
+        /* Автооткрытие товара по URL ?product=ID */
+        if(!autoOpenedFromUrl){
+          try{
+            const params = new URLSearchParams(window.location.search);
+            const pid = params.get("product");
+            if(pid){
+              if(getProductById(pid)){
+                autoOpenedFromUrl = true;
+                setTimeout(() => {
+                  if(getProductById(pid) && !qvProduct){
+                    openQuickView(pid, true);
+                  }
+                }, 80);
+              } else {
+                /* Товара с таким id нет - чистим URL */
+                try{
+                  const url = new URL(window.location.href);
+                  url.searchParams.delete("product");
+                  window.history.replaceState({}, "", url.toString());
+                }catch(e){ console.warn("url cleanup failed:", e); }
+              }
+            }
+          }catch(e){ console.warn("auto-open check failed:", e); }
+        }
       }, err => {
         console.warn("products listener error:", err);
         productsLoaded = true;
